@@ -86,35 +86,35 @@ if (!empty($paramTokoId)) {
 // Tentukan Mode Layanan sesuai pilihan user
 if (stripos($rawLayanan, 'print') !== false || stripos($rawLayanan, 'fotokopi') !== false) {
     $mode = 'Print & Fotokopi';
-    $modeIcon = '';
+    $modeIcon = '🖨️';
     $modeJudul = 'Jasa Print & Fotokopi';
     $modeSub = 'Titip print tugas, makalah, jilid skripsi, atau fotokopi berkas kampus';
     $paramLatToko = '-6.4018000';
     $paramLngToko = '108.2825000';
 } elseif (stripos($rawLayanan, 'service') !== false || stripos($rawLayanan, 'motor') !== false || stripos($rawLayanan, 'bengkel') !== false) {
     $mode = 'Service Motor';
-    $modeIcon = '';
+    $modeIcon = '🛵';
     $modeJudul = 'Jasa Service Motor';
     $modeSub = 'Bantuan antar motor ke bengkel, tambal ban bocor, ganti oli, atau service rutin';
     $paramLatToko = '-6.4018000';
     $paramLngToko = '108.2825000';
 } elseif (stripos($rawLayanan, 'nongkrong') !== false || stripos($rawLayanan, 'teman') !== false) {
     $mode = 'Temanin Nongkrong';
-    $modeIcon = '';
+    $modeIcon = '☕';
     $modeJudul = 'Jasa Temanin Nongkrong';
     $modeSub = 'Teman ngopi santai di kafe, ngobrol seru, atau ngerjain tugas kuliah bareng';
     $paramLatToko = '-6.4018000';
     $paramLngToko = '108.2825000';
 } elseif (stripos($rawLayanan, 'galon') !== false || stripos($rawLayanan, 'gas') !== false) {
     $mode = 'Antar Galon';
-    $modeIcon = '';
+    $modeIcon = '💧';
     $modeJudul = 'Jasa Antar Galon / Gas';
     $modeSub = 'Bantuan beli dan antar galon air minum atau tabung gas ke kosan';
     $paramLatToko = '-6.4018000';
     $paramLngToko = '108.2825000';
 } elseif (stripos($rawLayanan, 'antar') !== false || stripos($rawLayanan, 'jemput') !== false) {
     $mode = 'Antar Jemput';
-    $modeIcon = '';
+    $modeIcon = '🚗';
     $modeJudul = 'Pesan Antar Jemput';
     $modeSub = 'Antar jemput orang, barang, paket dokumen kampus, atau laundry';
     if (empty($paramLatToko)) {
@@ -123,14 +123,14 @@ if (stripos($rawLayanan, 'print') !== false || stripos($rawLayanan, 'fotokopi') 
     }
 } elseif (stripos($rawLayanan, 'kost') !== false || stripos($rawLayanan, 'beres') !== false) {
     $mode = 'Beresin Kost';
-    $modeIcon = '';
+    $modeIcon = '🧹';
     $modeJudul = 'Pesan Jasa Beresin Kost';
     $modeSub = 'Bantuan bersih-bersih kamar kos, sapu, pel & buang sampah';
     $paramLatToko = '-6.4018000';
     $paramLngToko = '108.2825000';
 } elseif (stripos($rawLayanan, 'food') !== false || stripos($rawLayanan, 'makan') !== false) {
     $mode = 'Food';
-    $modeIcon = '';
+    $modeIcon = '🍔';
     $modeJudul = 'Pesan Makanan & Belanja';
     $modeSub = 'Pesan makanan atau belanjaan dari toko di Indramayu';
     if (empty($paramLatToko)) {
@@ -139,7 +139,7 @@ if (stripos($rawLayanan, 'print') !== false || stripos($rawLayanan, 'fotokopi') 
     }
 } else {
     $mode = 'Suruh Apa Saja';
-    $modeIcon = '';
+    $modeIcon = '✨';
     $modeJudul = 'Layanan Terserah (Suruh Apa Saja)';
     $modeSub = 'Tuliskan apa saja bantuan yang ingin kamu suruh ke driver mahasiswa';
     $paramLatToko = '-6.4018000';
@@ -152,7 +152,57 @@ if (stripos($rawLayanan, 'print') !== false || stripos($rawLayanan, 'fotokopi') 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($modeJudul) ?> - Polindra Suruh</title>
+
+    <!-- Menggunakan font yang sama dengan index.php -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
+    <style>
+        body {
+            font-family: 'Archivo', sans-serif;
+        }
+
+        /* Ilustrasi layanan: hanya sebagai penanda visual, bukan elemen pilihan. */
+        .service-illustration {
+            width: 88px;
+            height: 88px;
+            flex: 0 0 88px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 24px;
+            background: #fff4a8;
+            border: 2px solid #f4d900;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08);
+            font-size: 48px;
+            line-height: 1;
+            user-select: none;
+            pointer-events: none;
+        }
+
+        .order-header-clean .header-left {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        @media (max-width: 600px) {
+            .service-illustration {
+                width: 66px;
+                height: 66px;
+                flex-basis: 66px;
+                border-radius: 18px;
+                font-size: 36px;
+            }
+
+            .order-header-clean .header-left {
+                gap: 12px;
+            }
+        }
+    </style>
 </head>
 
 <body >
@@ -165,7 +215,7 @@ if (stripos($rawLayanan, 'print') !== false || stripos($rawLayanan, 'fotokopi') 
         <!-- HEADER SESUAI LAYANAN YANG DIORDER -->
         <div class="order-header-clean">
             <div class="header-left">
-                <div class="header-icon"><?= $modeIcon ?></div>
+                <div class="service-illustration" aria-hidden="true"><?= htmlspecialchars($modeIcon, ENT_QUOTES, 'UTF-8') ?></div>
                 <div class="header-text">
                     <h1><?= htmlspecialchars($modeJudul) ?></h1>
                     <p><?= htmlspecialchars($modeSub) ?></p>
