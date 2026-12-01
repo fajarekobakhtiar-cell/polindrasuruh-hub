@@ -575,6 +575,14 @@ function formatTanggalIndo($datetimeStr) {
                                     $driverDisplayName = !empty($item['nama_driver']) ? htmlspecialchars($item['nama_driver'], ENT_QUOTES, 'UTF-8') : 'Driver';
                                     $isRejected      = ((int)($item['qris_diverifikasi'] ?? 0) === 2);
 
+                                    // [FIX] Deteksi apakah user sudah mengunggah bukti & belum ditolak
+                                    // -> tampilkan status "menunggu verifikasi", bukan form upload lagi.
+                                    $buktiTerkirimFile = !empty($item['bukti_bayar']) ? basename($item['bukti_bayar']) : '';
+                                    $sudahKirimBukti   = !$isCashPayment
+                                                         && $buktiTerkirimFile !== ''
+                                                         && !$isRejected;
+                                    $buktiTerkirimSrc  = $sudahKirimBukti ? 'uploads/bukti_bayar/' . rawurlencode($buktiTerkirimFile) : '';
+
                                     $qrisImageSrc    = 'assets/img/qris.jpeg';
                                     $isSandboxActive = false;
 
