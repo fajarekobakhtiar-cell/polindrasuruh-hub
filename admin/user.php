@@ -209,26 +209,14 @@ $notif = $_GET["notif"] ?? "";
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
-<body class="admin-body">
+<body class="page-admin">
 
-<!-- HEADER DASHBOARD ADMIN -->
-<header class="admin-navbar">
-    <div class="admin-brand">
-        <a href="index.php">Polindra <span>Admin</span></a>
-    </div>
-    <nav class="admin-nav-links">
-        <a href="index.php">Dashboard</a>
-        <a href="pesanan.php">Pesanan</a>
-        <a href="driver.php">Driver</a>
-        <a href="user.php" class="active">Pelanggan</a>
-        <a href="penarikan.php">Penarikan Dana</a>
-        <a href="../logout.php" class="btn-logout">Logout</a>
-    </nav>
-</header>
-
-<div class="admin-container">
+<?php $activeAdminPage = "user"; ?>
+<div class="dashboard-container">
+    <?php include '../includes/admin_navbar.php'; ?>
     
     <div class="dash-title-wrap">
         <div>
@@ -303,7 +291,7 @@ $notif = $_GET["notif"] ?? "";
                     <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
                 </div>
             </div>
-            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+            <div class="adm-form-end">
                 <button type="submit" class="btn btn-primary">Simpan Akun Pelanggan</button>
             </div>
         </form>
@@ -314,8 +302,8 @@ $notif = $_GET["notif"] ?? "";
         <div class="dash-card-header">
             <h2 class="dash-card-title">Daftar Pelanggan Terdaftar (<?= count($users) ?>)</h2>
             <div class="dash-card-actions">
-                <form method="GET" style="display: flex; gap: 8px;">
-                    <input type="text" name="search" class="form-control" style="width: 260px; padding: 7px 12px; font-size: 13px;" placeholder="Cari nama, user, no WA..." value="<?= htmlspecialchars($search) ?>">
+                <form method="GET" class="adm-toolbar">
+                    <input type="text" name="search" class="form-control" placeholder="Cari nama, user, no WA..." value="<?= htmlspecialchars($search) ?>">
                     <button type="submit" class="btn btn-secondary btn-sm">Cari</button>
                     <?php if ($search !== ""): ?>
                         <a href="user.php" class="btn btn-secondary btn-sm">Reset</a>
@@ -325,7 +313,7 @@ $notif = $_GET["notif"] ?? "";
         </div>
 
         <?php if (empty($users)): ?>
-            <p style="text-align: center; color: var(--dark-muted); padding: 30px 0;">Tidak ada data pelanggan ditemukan.</p>
+            <p class="adm-empty">Tidak ada data pelanggan ditemukan.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="dash-table">
@@ -339,7 +327,7 @@ $notif = $_GET["notif"] ?? "";
                             <th>Total Pesanan</th>
                             <th>Pesanan Aktif</th>
                             <th>Tgl Terdaftar</th>
-                            <th style="text-align: right;">Aksi</th>
+                            <th class="adm-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -356,33 +344,33 @@ $notif = $_GET["notif"] ?? "";
                                             $waFormatted = $u["no_wa"];
                                             $waLink = str_starts_with($waFormatted, '08') ? '62' . substr($waFormatted, 1) : $waFormatted;
                                         ?>
-                                        <a href="https://wa.me/<?= htmlspecialchars($waLink) ?>" target="_blank" style="color: #000000; font-weight: 700; text-decoration: underline;">
+                                        <a href="https://wa.me/<?= htmlspecialchars($waLink) ?>" target="_blank" class="adm-link">
                                             <?= htmlspecialchars($waFormatted) ?>
                                         </a>
                                     <?php else: ?>
-                                        <span style="color: #94a3b8; font-size: 12px;">-</span>
+                                        <span class="adm-muted">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <?= !empty($u["email"]) ? htmlspecialchars($u["email"]) : '<span style="color: #94a3b8; font-size: 12px;">-</span>' ?>
+                                    <?= !empty($u["email"]) ? htmlspecialchars($u["email"]) : '<span class="adm-muted">-</span>' ?>
                                 </td>
                                 <td>
                                     <span class="status-pill bayar"><?= (int) $u["total_pesanan"] ?> pesanan</span>
                                     <?php if ((int) $u["pesanan_selesai"] > 0): ?>
-                                        <span class="status-pill selesai" style="font-size: 10px; margin-left: 4px;"><?= (int) $u["pesanan_selesai"] ?> selesai</span>
+                                        <span class="status-pill selesai"><?= (int) $u["pesanan_selesai"] ?> selesai</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <?php if ((int) $u["pesanan_aktif"] > 0): ?>
                                         <span class="status-pill proses"><?= (int) $u["pesanan_aktif"] ?> berjalan</span>
                                     <?php else: ?>
-                                        <span style="color: #94a3b8; font-size: 12px;">-</span>
+                                        <span class="adm-muted">-</span>
                                     <?php endif; ?>
                                 </td>
-                                <td style="font-size: 12px; color: var(--dark-muted);">
+                                <td class="adm-time">
                                     <?= !empty($u["created_at"]) ? date("d M Y H:i", strtotime($u["created_at"])) : "-" ?>
                                 </td>
-                                <td style="text-align: right;">
+                                <td class="adm-right">
                                     <button type="button" class="btn btn-secondary btn-sm" onclick="bukaModalEdit(<?= htmlspecialchars(json_encode($u)) ?>)">
                                         Edit
                                     </button>

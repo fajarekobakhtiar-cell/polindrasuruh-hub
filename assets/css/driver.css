@@ -506,3 +506,14 @@ body.page-driver select { font-family: var(--font-body); }
     .page-driver .driver-action-buttons form { flex: 1 1 100% !important; }
     .page-driver .stat-value { font-size: 30px; }
 }
+/* Menimpa badge/tombol Auto-tolak menjadi merah */
+body.page-driver .order-card-top span.countdown-3m[data-seconds] {
+    background: #dc2626 !important;
+    background-color: #dc2626 !important;
+    color: #ffffff !important;
+    border-color: #171717 !important;
+}
+
+body.page-driver .order-card-top span.countdown-3m[data-seconds] .timer-val {
+    color: #ffffff !important;
+}

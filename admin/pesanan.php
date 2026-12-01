@@ -133,7 +133,11 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Pesanan - Polindra Suruh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body class="page-admin">
 
@@ -195,7 +199,7 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
             </div>
             <div class="dash-card-actions">
                 <!-- Filter Status -->
-                <form method="GET" action="pesanan.php" style="display: flex; gap: 8px;">
+                <form method="GET" action="pesanan.php" class="adm-toolbar">
                     <select name="status" class="form-control" style="padding: 7px 12px; font-size: 13px;" onchange="this.form.submit()">
                         <option value="">-- Semua Status --</option>
                         <option value="Menunggu Driver" <?= $filterStatus === 'Menunggu Driver' ? 'selected' : '' ?>>Menunggu Driver</option>
@@ -210,7 +214,7 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
         </div>
 
         <?php if (empty($pesanan)): ?>
-            <p style="text-align: center; color: #64748b; padding: 30px;">Tidak ada pesanan yang sesuai filter.</p>
+            <p class="adm-empty">Tidak ada pesanan yang sesuai filter.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="dash-table">
@@ -251,23 +255,23 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                                             $waClean = preg_replace('/[^0-9]/', '', $p['wa_pelanggan']);
                                             $waTarget = str_starts_with($waClean, '08') ? '62' . substr($waClean, 1) : $waClean;
                                         ?>
-                                        <div style="font-size: 11px;">
-                                            <a href="https://wa.me/<?= htmlspecialchars($waTarget) ?>" target="_blank" style="color: #000000; font-weight: 700; text-decoration: underline;">
+                                        <div class="adm-sub">
+                                            <a href="https://wa.me/<?= htmlspecialchars($waTarget) ?>" target="_blank" class="adm-link">
                                                 WA: <?= htmlspecialchars($p["wa_pelanggan"]) ?>
                                             </a>
                                         </div>
                                     <?php elseif (!empty($p["email_pelanggan"])): ?>
-                                        <div style="font-size: 11px; color: #64748b;"><?= htmlspecialchars($p["email_pelanggan"]) ?></div>
+                                        <div class="adm-sub"><?= htmlspecialchars($p["email_pelanggan"]) ?></div>
                                     <?php endif; ?>
                                 </td>
                                 <td>
                                     <?php if (!empty($p["nama_driver"])): ?>
-                                        <div style="color: #047857; font-weight: 700;"><?= htmlspecialchars($p["nama_driver"]) ?></div>
+                                        <div class="adm-link-green"><?= htmlspecialchars($p["nama_driver"]) ?></div>
                                         <?php if (!empty($p["no_hp_driver"])): ?>
-                                            <div style="font-size: 11px; color: #64748b;"><?= htmlspecialchars($p["no_hp_driver"]) ?></div>
+                                            <div class="adm-sub"><?= htmlspecialchars($p["no_hp_driver"]) ?></div>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <span style="color: #94a3b8; font-style: italic;">Belum ada driver</span>
+                                        <span class="adm-muted">Belum ada driver</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -281,7 +285,7 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                                             Lihat Foto
                                         </button>
                                     <?php else: ?>
-                                        <span style="font-size: 11px; color: #94a3b8;">Tidak ada</span>
+                                        <span class="adm-muted">Tidak ada</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -299,12 +303,12 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                                     </span>
                                 </td>
                                 <td>
-                                    <span style="font-size: 11px; color: #64748b;">
+                                    <span class="adm-time">
                                         <?= date('d M Y, H:i', strtotime($p["created_at"])) ?>
                                     </span>
                                 </td>
                                 <td>
-                                    <div style="display: flex; gap: 6px;">
+                                    <div class="adm-actions">
                                         <button 
                                             type="button" 
                                             class="btn btn-warning btn-sm"
@@ -316,9 +320,7 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                                         <form method="POST" action="pesanan.php" onsubmit="return confirm('Hapus Pesanan #<?= (int) $p['id'] ?>? Data akan dihapus permanen.');" style="display: inline;">
                                             <input type="hidden" name="pesanan_id" value="<?= (int) $p["id"] ?>">
                                             <input type="hidden" name="hapus_pesanan" value="1">
-                                            <button type="submit" class="btn btn-danger btn-sm">
-                                               
-                                            </button>
+                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                                         </form>
                                     </div>
                                 </td>

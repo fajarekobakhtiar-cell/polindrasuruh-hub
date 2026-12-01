@@ -72,7 +72,11 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pengaturan Gateway Pembayaran - Polindra Suruh Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body class="page-admin">
 
@@ -80,11 +84,11 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
 
     <main class="admin-main-wrap">
 
-        <div style="margin-bottom: 24px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <div class="adm-title-row">
                 <div>
-                    <h1 style="font-size: 26px; font-weight: 900; color: #0f172a; margin: 0;">Pengaturan Gateway & Sistem</h1>
-                    <p style="color: #64748b; font-size: 14px; margin-top: 4px;">Kelola otomatisasi verifikasi pembayaran QRIS (Midtrans) dan tarif per kilometer.</p>
+                    <h1 class="dash-page-title">Pengaturan Gateway & Sistem</h1>
+                    <p class="dash-page-subtitle">Kelola otomatisasi verifikasi pembayaran QRIS (Midtrans) dan tarif per kilometer.</p>
                 </div>
                 <div>
                     <span class="badge-env <?= $cfg['is_production'] ? 'badge-prod' : 'badge-sandbox' ?>">
@@ -95,8 +99,8 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
         </div>
 
         <?php if (!empty($pesan)): ?>
-            <div style="padding: 14px 18px; border-radius: 12px; margin-bottom: 20px; font-size: 13.5px; font-weight: 700; <?= $jenisPesan === 'success' ? 'background: #dcfce7; color: #166534; border: 1.5px solid #86efac;' : 'background: #fee2e2; color: #991b1b; border: 1.5px solid #fca5a5;' ?>">
-                <?= $jenisPesan === 'success' ? '' : '' ?> <?= htmlspecialchars($pesan) ?>
+            <div class="alert <?= $jenisPesan === 'success' ? 'alert-success' : 'alert-danger' ?>">
+                <?= htmlspecialchars($pesan) ?>
             </div>
         <?php endif; ?>
 
@@ -115,24 +119,24 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
 
                 <div class="form-group-item">
                     <label class="form-label-bold">Mode Pembayaran:</label>
-                    <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-                        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">
+                    <div class="adm-radio-row">
+                        <label class="adm-checkbox">
                             <input type="radio" name="payment_gateway_mode" value="midtrans" <?= $cfg['mode'] === 'midtrans' ? 'checked' : '' ?>>
                             <span>Otomatis Midtrans QRIS (Rekomendasi)</span>
                         </label>
-                        <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">
+                        <label class="adm-checkbox">
                             <input type="radio" name="payment_gateway_mode" value="manual" <?= $cfg['mode'] === 'manual' ? 'checked' : '' ?>>
                             <span>Manual (Upload Bukti Struk Transfer)</span>
                         </label>
                     </div>
                 </div>
 
-                <div class="form-group-item" style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px;">
-                    <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; cursor: pointer;">
-                        <input type="checkbox" name="midtrans_is_production" value="1" <?= $cfg['is_production'] ? 'checked' : '' ?> style="width: 18px; height: 18px;">
+                <div class="form-group-item adm-box">
+                    <label class="adm-checkbox">
+                        <input type="checkbox" name="midtrans_is_production" value="1" <?= $cfg['is_production'] ? 'checked' : '' ?>>
                         <span>Aktifkan Mode Production (Live Asli)</span>
                     </label>
-                    <p style="font-size: 12px; color: #64748b; margin: 4px 0 0 28px;">
+                    <p class="form-hint">
                         Biarkan tidak dicentang jika masih dalam tahap pengujian / demonstrasi (Sandbox Mode).
                     </p>
                 </div>
@@ -141,13 +145,13 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
                     <div class="form-group-item">
                         <label class="form-label-bold">Midtrans Server Key:</label>
                         <input type="text" name="midtrans_server_key" class="form-input-text" value="<?= htmlspecialchars($cfg['server_key']) ?>" required placeholder="Contoh: SB-Mid-server-xxxx">
-                        <small style="font-size: 11.5px; color: #64748b;">Dapatkan dari Dashboard Midtrans &rarr; Access Keys</small>
+                        <small class="form-hint">Dapatkan dari Dashboard Midtrans &rarr; Access Keys</small>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label-bold">Midtrans Client Key:</label>
                         <input type="text" name="midtrans_client_key" class="form-input-text" value="<?= htmlspecialchars($cfg['client_key']) ?>" required placeholder="Contoh: SB-Mid-client-xxxx">
-                        <small style="font-size: 11.5px; color: #64748b;">Dapatkan dari Dashboard Midtrans &rarr; Access Keys</small>
+                        <small class="form-hint">Dapatkan dari Dashboard Midtrans &rarr; Access Keys</small>
                     </div>
                 </div>
 
@@ -157,7 +161,7 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
                         <span id="webhookUrlText"><?= htmlspecialchars($webhookUrl) ?></span>
                         <button type="button" class="btn-copy" onclick="copyWebhook()">Salin URL</button>
                     </div>
-                    <small style="font-size: 11.5px; color: #64748b; display: block; margin-top: 4px;">
+                    <small class="form-hint">
                         Salin URL ini dan tempelkan ke <strong>Dashboard Midtrans &rarr; Settings &rarr; Configuration &rarr; Payment Notification URL</strong> agar Midtrans dapat memberitahu server secara otomatis saat uang masuk.
                     </small>
                 </div>
@@ -166,8 +170,7 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
             <!-- KARTU 2: PENGATURAN TARIF PER KILOMETER -->
             <div class="settings-card">
                 <div class="card-head-title">
-                    <div style="font-size: 28px;"></div>
-                    <div>
+                                        <div>
                         <h2>Pengaturan Tarif Jarak GPS</h2>
                         <p>Sesuaikan tarif ongkir per kilometer dari lokasi driver ke pelanggan.</p>
                     </div>
@@ -177,30 +180,30 @@ $webhookUrl = $protocol . $host . '/polindrasuruh/api/midtrans_callback.php';
                     <div class="form-group-item">
                         <label class="form-label-bold">Tarif Dasar (Rp):</label>
                         <input type="number" name="tarif_dasar" class="form-input-text" value="<?= (int)$cfg['tarif_dasar'] ?>" required step="500">
-                        <small style="font-size: 11.5px; color: #64748b;">Tarif minimum untuk jarak awal (Saat ini: Rp 5.000)</small>
+                        <small class="form-hint">Tarif minimum untuk jarak awal (Saat ini: Rp 5.000)</small>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label-bold">Batas Jarak Dasar (KM):</label>
                         <input type="number" name="jarak_dasar_km" class="form-input-text" value="<?= (float)$cfg['jarak_dasar_km'] ?>" required step="0.1">
-                        <small style="font-size: 11.5px; color: #64748b;">Jarak awal yang dicakup tarif dasar (Saat ini: 1.0 km)</small>
+                        <small class="form-hint">Jarak awal yang dicakup tarif dasar (Saat ini: 1.0 km)</small>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label-bold">Tarif Tambahan per KM (Rp):</label>
                         <input type="number" name="tarif_per_km" class="form-input-text" value="<?= (int)$cfg['tarif_per_km'] ?>" required step="500">
-                        <small style="font-size: 11.5px; color: #64748b;">Tambahan tarif untuk setiap kilometer berikutnya (Saat ini: Rp 2.500/km)</small>
+                        <small class="form-hint">Tambahan tarif untuk setiap kilometer berikutnya (Saat ini: Rp 2.500/km)</small>
                     </div>
 
                     <div class="form-group-item">
                         <label class="form-label-bold">Biaya Khusus Antar Galon (Rp):</label>
                         <input type="number" name="biaya_galon" class="form-input-text" value="<?= (int)($cfg['biaya_galon'] ?? 2000) ?>" required step="500">
-                        <small style="font-size: 11.5px; color: #64748b;">Beban fisik tambahan layanan galon (Saat ini: Rp 2.000)</small>
+                        <small class="form-hint">Beban fisik tambahan layanan galon (Saat ini: Rp 2.000)</small>
                     </div>
                 </div>
             </div>
 
-            <div style="text-align: right;">
+            <div class="form-actions-right">
                 <button type="submit" class="btn-save-primary">
                     Simpan Semua Pengaturan
                 </button>
