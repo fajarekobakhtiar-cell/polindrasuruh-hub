@@ -9,7 +9,7 @@ requireRole('admin');
 $totalPesananAll      = (int) $pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
 $totalMenunggu        = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status IN ('Menunggu', 'Menunggu Driver', 'Menunggu Persetujuan Driver')")->fetchColumn();
 $totalMenungguBayar   = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Menunggu Pembayaran'")->fetchColumn();
-$totalVerifikasiQris  = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Diproses' AND bukti_bayar IS NOT NULL AND (qris_diverifikasi = 0 OR qris_diverifikasi IS NULL)")->fetchColumn();
+$totalVerifikasiQris  = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE metode_bayar = 'qris' AND status = 'Menunggu Pembayaran' AND (qris_diverifikasi = 0 OR qris_diverifikasi IS NULL)")->fetchColumn();
 $totalSelesai         = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesai'")->fetchColumn();
 
 $totalDrivers  = (int) $pdo->query("SELECT COUNT(*) FROM drivers")->fetchColumn();

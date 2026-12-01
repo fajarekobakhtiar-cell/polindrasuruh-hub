@@ -179,6 +179,16 @@ try {
     }
 
     if ($action === 'start_trip') {
+        $stmtCek = $pdo->prepare("SELECT metode_bayar, qris_diverifikasi, status FROM pesanan WHERE id = :id AND driver_id = :driver_id LIMIT 1");
+        $stmtCek->execute(['id' => $order_id, 'driver_id' => $driver_id]);
+        $cek = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cek || $cek['status'] !== 'Diproses' || (($cek['metode_bayar'] ?? 'qris') === 'qris' && (int)($cek['qris_diverifikasi'] ?? 0) !== 1)) {
+            http_response_code(403);
+            echo json_encode(['status' => 'error', 'message' => 'Pembayaran QRIS harus diverifikasi admin terlebih dahulu.']);
+            exit;
+        }
+
         $stmt = $pdo->prepare("
             UPDATE pesanan
             SET status = 'Dalam Perjalanan'
@@ -212,34 +222,9 @@ try {
         exit;
     }
 
-    if ($action === 'verify_qris') {
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 1,
-                alasan_tolak_bayar = NULL,
-                status = CASE WHEN status = 'Menunggu Pembayaran' THEN 'Diproses' ELSE status END
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute(['id' => $order_id, 'driver_id' => $driver_id]);
-        echo json_encode(['status' => 'success', 'message' => 'Pembayaran QRIS berhasil dikonfirmasi.']);
-        exit;
-    }
-
-    if ($action === 'reject_qris') {
-        $alasan = trim((string)($input['alasan'] ?? 'Bukti pembayaran tidak sesuai atau dana belum masuk.'));
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 2,
-                alasan_tolak_bayar = :alasan,
-                status = 'Menunggu Pembayaran'
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute([
-            'alasan' => $alasan,
-            'id' => $order_id,
-            'driver_id' => $driver_id
-        ]);
-        echo json_encode(['status' => 'success', 'message' => 'Bukti QRIS ditolak. Pelanggan diminta mengunggah ulang.']);
+    if ($action === 'verify_qris' || $action === 'reject_qris') {
+        http_response_code(403);
+        echo json_encode(['status' => 'error', 'message' => 'Verifikasi QRIS hanya dapat dilakukan oleh admin.']);
         exit;
     }
 

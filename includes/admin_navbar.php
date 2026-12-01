@@ -16,9 +16,11 @@ $_totalDrivers  = $totalDrivers ?? '';
 $_totalPesanan  = $totalPesananAll ?? '';
 $_totalUsers    = $totalUsers ?? '';
 $_totalPenarikan = 0;
+$_totalVerifikasiQris = 0;
 if (isset($pdo)) {
     try {
         $_totalPenarikan = (int) $pdo->query("SELECT COUNT(*) FROM penarikan_dana WHERE status = 'Menunggu'")->fetchColumn();
+        $_totalVerifikasiQris = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE metode_bayar = 'qris' AND status = 'Menunggu Pembayaran' AND (qris_diverifikasi = 0 OR qris_diverifikasi IS NULL)")->fetchColumn();
     } catch (Exception $e) {}
 }
 ?>

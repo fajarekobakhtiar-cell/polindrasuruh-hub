@@ -196,44 +196,8 @@ if (
         $stmt->execute(["status" => $targetStatus, "id" => $pesananId, "driver_id" => $driverId]);
         header("Location: index.php?notif=diterima");
         exit;
-    } elseif ($aksi === "konfirmasi_qris") {
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 1,
-                alasan_tolak_bayar = NULL,
-                status = CASE WHEN status = 'Menunggu Pembayaran' THEN 'Diproses' ELSE status END
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute(["id" => $pesananId, "driver_id" => $driverId]);
-        header("Location: index.php?notif=qris_diverifikasi");
-        exit;
-    } elseif ($aksi === "tolak_qris") {
-        $alasanPilihan = trim($_POST["alasan_pilihan"] ?? "");
-        $alasanKustom = trim($_POST["alasan_kustom"] ?? "");
-        
-        $alasanTolak = $alasanPilihan;
-        if ($alasanKustom !== "") {
-            $alasanTolak = ($alasanPilihan !== "" && $alasanPilihan !== "Lainnya") 
-                ? $alasanPilihan . " (" . $alasanKustom . ")" 
-                : $alasanKustom;
-        }
-        if ($alasanTolak === "") {
-            $alasanTolak = "Bukti pembayaran tidak sesuai atau dana belum masuk.";
-        }
-
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 2,
-                alasan_tolak_bayar = :alasan,
-                status = 'Menunggu Pembayaran'
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute([
-            "alasan" => $alasanTolak,
-            "id" => $pesananId,
-            "driver_id" => $driverId
-        ]);
-        header("Location: index.php?notif=qris_ditolak");
+    } elseif ($aksi === "konfirmasi_qris" || $aksi === "tolak_qris") {
+        header("Location: index.php?notif=verifikasi_admin_diperlukan");
         exit;
     } elseif ($aksi === "tolak") {
         $stmt = $pdo->prepare("
@@ -245,6 +209,15 @@ if (
         header("Location: index.php?notif=ditolak");
         exit;
     } elseif ($aksi === "antar") {
+        $stmtCek = $pdo->prepare("SELECT metode_bayar, qris_diverifikasi, status FROM pesanan WHERE id = :id AND driver_id = :driver_id LIMIT 1");
+        $stmtCek->execute(["id" => $pesananId, "driver_id" => $driverId]);
+        $cek = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cek || $cek['status'] !== 'Diproses' || (($cek['metode_bayar'] ?? 'qris') === 'qris' && (int)($cek['qris_diverifikasi'] ?? 0) !== 1)) {
+            header("Location: index.php?notif=pembayaran_belum_admin");
+            exit;
+        }
+
         $stmt = $pdo->prepare("
             UPDATE pesanan
             SET status = 'Dalam Perjalanan'
@@ -254,6 +227,15 @@ if (
         header("Location: index.php?notif=antar");
         exit;
     } elseif ($aksi === "selesai") {
+        $stmtCek = $pdo->prepare("SELECT metode_bayar, qris_diverifikasi, status FROM pesanan WHERE id = :id AND driver_id = :driver_id LIMIT 1");
+        $stmtCek->execute(["id" => $pesananId, "driver_id" => $driverId]);
+        $cek = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cek || $cek['status'] !== 'Dalam Perjalanan' || (($cek['metode_bayar'] ?? 'qris') === 'qris' && (int)($cek['qris_diverifikasi'] ?? 0) !== 1)) {
+            header("Location: index.php?notif=pembayaran_belum_admin");
+            exit;
+        }
+
         $stmt = $pdo->prepare("
             UPDATE pesanan
             SET status = 'Selesai'

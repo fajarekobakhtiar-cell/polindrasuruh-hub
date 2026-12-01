@@ -245,52 +245,11 @@ if (
         exit;
 
     } elseif ($aksi === "konfirmasi_qris") {
-        // Wajib ada bukti transfer dari pelanggan sebelum dikonfirmasi
-        $stmtBukti = $pdo->prepare("SELECT bukti_bayar FROM pesanan WHERE id = :id AND driver_id = :driver_id");
-        $stmtBukti->execute(["id" => $pesananId, "driver_id" => $driverId]);
-        if (empty($stmtBukti->fetchColumn())) {
-            header("Location: driver.php?notif=bukti_belum_ada&tab=running");
-            exit;
-        }
-
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 1,
-                alasan_tolak_bayar = NULL,
-                status = CASE WHEN status = 'Menunggu Pembayaran' THEN 'Diproses' ELSE status END
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute(["id" => $pesananId, "driver_id" => $driverId]);
-        header("Location: driver.php?notif=qris_diverifikasi&tab=running");
+        header("Location: driver.php?notif=verifikasi_admin_diperlukan&tab=running");
         exit;
 
     } elseif ($aksi === "tolak_qris") {
-        $alasanPilihan = trim($_POST["alasan_pilihan"] ?? "");
-        $alasanKustom = trim($_POST["alasan_kustom"] ?? "");
-
-        $alasanTolak = $alasanPilihan;
-        if ($alasanKustom !== "") {
-            $alasanTolak = ($alasanPilihan !== "" && $alasanPilihan !== "Lainnya")
-                ? $alasanPilihan . " (" . $alasanKustom . ")"
-                : $alasanKustom;
-        }
-        if ($alasanTolak === "") {
-            $alasanTolak = "Bukti pembayaran tidak sesuai atau dana belum masuk.";
-        }
-
-        $stmt = $pdo->prepare("
-            UPDATE pesanan
-            SET qris_diverifikasi = 2,
-                alasan_tolak_bayar = :alasan,
-                status = 'Menunggu Pembayaran'
-            WHERE id = :id AND driver_id = :driver_id
-        ");
-        $stmt->execute([
-            "alasan" => $alasanTolak,
-            "id" => $pesananId,
-            "driver_id" => $driverId
-        ]);
-        header("Location: driver.php?notif=qris_ditolak&tab=running");
+        header("Location: driver.php?notif=verifikasi_admin_diperlukan&tab=running");
         exit;
 
     } elseif ($aksi === "sesuaikan_harga_kost") {
@@ -354,6 +313,19 @@ if (
         exit;
 
     } elseif ($aksi === "antar") {
+        $stmtCek = $pdo->prepare("SELECT metode_bayar, qris_diverifikasi, status FROM pesanan WHERE id = :id AND driver_id = :driver_id LIMIT 1");
+        $stmtCek->execute(["id" => $pesananId, "driver_id" => $driverId]);
+        $cek = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cek || $cek['status'] !== 'Diproses') {
+            header("Location: driver.php?notif=pembayaran_belum_admin&tab=running");
+            exit;
+        }
+        if (($cek['metode_bayar'] ?? 'qris') === 'qris' && (int)($cek['qris_diverifikasi'] ?? 0) !== 1) {
+            header("Location: driver.php?notif=pembayaran_belum_admin&tab=running");
+            exit;
+        }
+
         $stmt = $pdo->prepare("
             UPDATE pesanan
             SET status = 'Dalam Perjalanan'
@@ -572,6 +544,10 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
         <div class="driver-alert alert-success">Pengajuan penarikan dana berhasil dikirim! Admin akan segera memproses transfer ke rekening/e-wallet Anda.</div>
     <?php elseif ($notif === "tarik_gagal"): ?>
         <div class="driver-alert alert-warning">Gagal menarik saldo: <?= htmlspecialchars($_GET['pesan_error'] ?? 'Terjadi kesalahan') ?></div>
+    <?php elseif ($notif === "verifikasi_admin_diperlukan"): ?>
+        <div class="driver-alert alert-warning">Pembayaran QRIS harus diverifikasi admin terlebih dahulu. Tombol verifikasi tidak tersedia untuk driver.</div>
+    <?php elseif ($notif === "pembayaran_belum_admin"): ?>
+        <div class="driver-alert alert-warning">Pesanan belum bisa diproses karena pembayaran QRIS belum disetujui admin.</div>
     <?php endif; ?>
 
     <!-- 1. DRIVER PROFILE HERO CARD -->
@@ -716,7 +692,7 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
                 ?>
                 <div class="order-card-driver" style="border-left: 5px solid #f59e0b;">
                     <div class="order-card-top">
-                        <span class="order-id-tag">#PESANAN-<?= (int) $item["id"] ?></span>
+                        <span class="order-id-tag">#PESANAN-<?= (int) $item ["id"] ?></span>
                         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <span class="countdown-3m" data-seconds="<?= $sisaDetik ?>" style="font-size: 12px; font-weight: 800; background: #fef2f2; color: #b91c1c; padding: 4px 10px; border-radius: 8px; border: 1px solid #fecaca;">
                                 Auto-tolak: <span class="timer-val"><?= gmdate("i:s", $sisaDetik) ?></span>
@@ -906,17 +882,17 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
                 ?>
                 <div class="order-card-driver" style="border-left: 5px solid #2563eb;">
                     <div class="order-card-top">
-                        <span class="order-id-tag">#PESANAN-<?= (int) $item["id"] ?></span>
+                        <span class="order-id-tag">#PESANAN-<?= (int) $item ["id"] ?></span>
                         <div>
-                            <?php if ($item["status"] === "Menunggu Pembayaran"): ?>
+                            <?php if ($item ["status"] === "Menunggu Pembayaran"): ?>
                                 <span style="font-size: 12px; font-weight: 700; background: #eff6ff; color: #1d4ed8; padding: 4px 10px; border-radius: 8px; border: 1px solid #bfdbfe;">
                                     Menunggu Pembayaran QRIS Pelanggan
                                 </span>
-                            <?php elseif ($item["status"] === "Diproses"): ?>
+                            <?php elseif ($item ["status"] === "Diproses"): ?>
                                 <span style="font-size: 12px; font-weight: 700; background: #ecfdf5; color: #047857; padding: 4px 10px; border-radius: 8px; border: 1px solid #a7f3d0;">
                                     Siap / Sedang Dibelikan
                                 </span>
-                            <?php elseif ($item["status"] === "Dalam Perjalanan"): ?>
+                            <?php elseif ($item ["status"] === "Dalam Perjalanan"): ?>
                                 <span style="font-size: 12px; font-weight: 700; background: #fef08a; color: #854d0e; padding: 4px 10px; border-radius: 8px; border: 1px solid #fde047;">
                                     Sedang Dalam Perjalanan Antar
                                 </span>
@@ -973,12 +949,6 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
                                     <?= ($tarifItem !== null && $tarifItem > 0) ? 'Rp ' . number_format($tarifItem, 0, ',', '.') : 'Nego via Chat' ?>
                                 </div>
                             </div>
-
-                            <?php if (!empty($item['dest_lat'])): ?>
-                                <a href="https://www.google.com/maps/dir/?api=1&origin=<?= $item['pickup_lat'] ?>,<?= $item['pickup_lng'] ?>&destination=<?= $item['dest_lat'] ?>,<?= $item['dest_lng'] ?>" target="_blank" rel="noopener noreferrer" class="btn-route-maps" onclick="return bukaRuteDriver(event, '<?= $item['dest_lat'] ?>', '<?= $item['dest_lng'] ?>', '<?= $item['pickup_lat'] ?>', '<?= $item['pickup_lng'] ?>');">
-                                    Navigasi Google Maps &rarr;
-                                </a>
-                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -989,92 +959,42 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
 
                     <!-- VERIFIKASI QRIS JIKA METODE BUKAN CASH -->
                     <?php if (!$isCashItem): ?>
-                        <div class="qris-verify-box">
+                        <div class="qris-verify-box" style="background:#fefce8;border:1.5px solid #fde047;">
                             <div class="qris-verify-header">
-                                <span>Verifikasi QRIS Pelanggan:</span>
+                                <span>Verifikasi Pembayaran QRIS:</span>
                                 <?php if ($isQrisVerified): ?>
-                                    <span style="color: #15803d;">Pembayaran Sah & Diverifikasi</span>
-                                <?php elseif ($isQrisRejected && !$hasBuktiBayar): ?>
-                                    <span style="color: #b91c1c;">Pembayaran Ditolak (Menunggu Bukti Baru)</span>
+                                    <span style="color:#15803d;">Sudah Disetujui Admin</span>
                                 <?php elseif ($isQrisRejected): ?>
-                                    <span style="color: #b91c1c;">Pembayaran Ditolak</span>
+                                    <span style="color:#b91c1c;">Ditolak Admin</span>
                                 <?php elseif ($hasBuktiBayar): ?>
-                                    <span style="color: #2563eb;">Ada Bukti Transfer (Cek di Bawah)</span>
+                                    <span style="color:#2563eb;">Bukti Diterima - Menunggu Admin</span>
                                 <?php else: ?>
-                                    <span style="color: #92400e;">Menunggu Pelanggan Unggah Bukti</span>
+                                    <span style="color:#92400e;">Menunggu Bukti Pelanggan</span>
                                 <?php endif; ?>
                             </div>
-
-                            <?php if ($hasBuktiBayar): ?>
-                                <div class="qris-preview-row">
-                                    <img src="<?= $buktiBayarSrc ?>" class="qris-thumb-img" alt="Bukti Transfer" onclick="openBuktiModal('<?= $buktiBayarSrc ?>')">
-                                    <div>
-                                        <div style="font-size: 12px; font-weight: 700; color: #0f172a;">Foto Struk Transfer Pelanggan</div>
-                                        <button type="button" style="background: none; border: none; padding: 0; color: #2563eb; font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: underline;" onclick="openBuktiModal('<?= $buktiBayarSrc ?>')">
-                                            Klik untuk perbesar struk
-                                        </button>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
-
-                            <?php if (!$isQrisVerified && $hasBuktiBayar): ?>
-                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                    <form method="POST" action="driver.php" style="margin:0; flex:1;">
-                                        <input type="hidden" name="pesanan_id" value="<?= (int) $item["id"] ?>">
-                                        <input type="hidden" name="aksi_pesanan" value="konfirmasi_qris">
-                                        <button type="submit" class="btn-action btn-accept" style="width: 100%; padding: 8px 12px; font-size: 12px;" onclick="return confirm('Sudah memastikan uang masuk ke QRIS Anda?');">
-                                            Konfirmasi Uang Masuk (Sah)
-                                        </button>
-                                    </form>
-
-                                    <button type="button" class="btn-action btn-reject" style="flex: 0.6; padding: 8px 12px; font-size: 12px;" onclick="toggleTolakBox('tolak_box_<?= (int) $item['id'] ?>')">
-                                        Tolak Bayar
-                                    </button>
-                                </div>
-
-                                <div id="tolak_box_<?= (int) $item['id'] ?>" style="display: none; margin-top: 10px; padding: 12px; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px;">
-                                    <form method="POST" action="driver.php">
-                                        <input type="hidden" name="pesanan_id" value="<?= (int) $item["id"] ?>">
-                                        <input type="hidden" name="aksi_pesanan" value="tolak_qris">
-                                        <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px;">Pilih Alasan Penolakan:</label>
-                                        <select name="alasan_pilihan" style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; margin-bottom: 6px;">
-                                            <option value="Saldo QRIS belum masuk ke mutasi rekening/e-wallet">Saldo belum masuk ke mutasi</option>
-                                            <option value="Nominal transfer kurang dari tarif pesanan">Nominal transfer kurang</option>
-                                            <option value="Bukti struk tidak jelas / tidak valid">Bukti struk tidak jelas / tidak valid</option>
-                                            <option value="Lainnya">Alasan lainnya</option>
-                                        </select>
-                                        <input type="text" name="alasan_kustom" placeholder="Catatan tambahan untuk pelanggan (opsional)..." style="width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; margin-bottom: 8px; box-sizing: border-box;">
-                                        <div style="display: flex; gap: 6px; justify-content: flex-end;">
-                                            <button type="button" style="padding: 6px 12px; font-size: 12px; background: #f1f5f9; border-radius: 6px; border: none; cursor: pointer;" onclick="toggleTolakBox('tolak_box_<?= (int) $item['id'] ?>')">Batal</button>
-                                            <button type="submit" style="padding: 6px 12px; font-size: 12px; background: #ef4444; color: #fff; border-radius: 6px; border: none; font-weight: bold; cursor: pointer;">Kirim Penolakan</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            <?php elseif (!$isQrisVerified): ?>
-                                <div style="font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; padding: 8px 12px; border-radius: 8px;">
-                                    Tombol verifikasi akan muncul setelah pelanggan mengunggah bukti transfer.
-                                </div>
-                            <?php endif; ?>
+                            <p style="margin:8px 0 0;font-size:12px;color:#78350f;line-height:1.6;">
+                                Konfirmasi uang masuk hanya dapat dilakukan oleh admin. Driver tidak dapat memulai atau menyelesaikan proses sebelum status QRIS disetujui.
+                            </p>
                         </div>
                     <?php endif; ?>
 
                     <!-- STEP AKSI BERIKUTNYA -->
                     <div class="driver-action-buttons">
-                        <?php if ($item["status"] === "Menunggu Pembayaran"): ?>
+                        <?php if ($item ["status"] === "Menunggu Pembayaran"): ?>
                             <span style="font-size: 13px; color: #2563eb; display: flex; align-items: center; gap: 6px;">
                                 ℹ️ Menunggu pelanggan mentransfer ke QRIS sebelum proses antar.
                             </span>
-                        <?php elseif ($item["status"] === "Diproses"): ?>
+                        <?php elseif ($item ["status"] === "Diproses"): ?>
                             <form method="POST" action="driver.php" style="width: 100%; display: flex;">
-                                <input type="hidden" name="pesanan_id" value="<?= (int) $item["id"] ?>">
+                                <input type="hidden" name="pesanan_id" value="<?= (int) $item ["id"] ?>">
                                 <input type="hidden" name="aksi_pesanan" value="antar">
                                 <button type="submit" class="btn-action btn-antar-proses" style="width: 100%;">
                                     Mulai Antar Sekarang (Dalam Perjalanan) &rarr;
                                 </button>
                             </form>
-                        <?php elseif ($item["status"] === "Dalam Perjalanan"): ?>
+                        <?php elseif ($item ["status"] === "Dalam Perjalanan"): ?>
                             <form method="POST" action="driver.php" enctype="multipart/form-data" style="width: 100%; background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px;">
-                                <input type="hidden" name="pesanan_id" value="<?= (int) $item["id"] ?>">
+                                <input type="hidden" name="pesanan_id" value="<?= (int) $item ["id"] ?>">
                                 <input type="hidden" name="aksi_pesanan" value="selesai">
                                 <label style="display:block; font-size:12px; font-weight:800; color:#0f172a; margin-bottom:6px;">
                                     Foto Bukti Pengantaran (Wajib Semua Layanan) *
@@ -1109,22 +1029,22 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
         <?php else: ?>
             <?php foreach ($pesananSelesai as $item): ?>
                 <?php
-                    $tarifItem = isset($item["total_tarif"]) && $item["total_tarif"] !== null ? (int) $item["total_tarif"] : 0;
-                    $selesaiHasBuktiBayar = !empty($item["bukti_bayar"]) && file_exists(__DIR__ . "/uploads/bukti_bayar/" . $item["bukti_bayar"]);
-                    $selesaiHasBuktiAntar = !empty($item["bukti_antar"]) && file_exists(__DIR__ . "/uploads/bukti_antar/" . $item["bukti_antar"]);
+                    $tarifItem = isset($item["total_tarif"]) && $item["total_tarif"] !== null ? (int) $item ["total_tarif"] : 0;
+                    $selesaiHasBuktiBayar = !empty($item ["bukti_bayar"]) && file_exists(__DIR__ . "/uploads/bukti_bayar/" . $item ["bukti_bayar"]);
+                    $selesaiHasBuktiAntar = !empty($item ["bukti_antar"]) && file_exists(__DIR__ . "/uploads/bukti_antar/" . $item ["bukti_antar"]);
                 ?>
                 <div class="order-card-driver" style="opacity: 0.95;">
                     <div class="order-card-top">
-                        <span class="order-id-tag">#PESANAN-<?= (int) $item["id"] ?> &bull; <?= htmlspecialchars($item["nama_pelanggan"]) ?></span>
+                        <span class="order-id-tag">#PESANAN-<?= (int) $item ["id"] ?> &bull; <?= htmlspecialchars($item ["nama_pelanggan"]) ?></span>
                         <span style="font-size: 11px; font-weight: 800; background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 8px;">
-                            <?= htmlspecialchars($item["status"]) ?>
+                            <?= htmlspecialchars($item ["status"]) ?>
                         </span>
                     </div>
 
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;">
                         <div>
-                            <b>Layanan:</b> <?= htmlspecialchars($item["layanan"]) ?><br>
-                            <small style="color: #64748b;"><?= htmlspecialchars($item["created_at"]) ?></small>
+                            <b>Layanan:</b> <?= htmlspecialchars($item ["layanan"]) ?><br>
+                            <small style="color: #64748b;"><?= htmlspecialchars($item ["created_at"]) ?></small>
                         </div>
                         <div style="text-align: right;">
                             <div style="font-size: 11px; color: #64748b;">Pendapatan:</div>
@@ -1170,7 +1090,7 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
 
             <div style="background: #ffffff; border-radius: 16px; padding: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);">
                 <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Akumulasi Order Selesai</div>
-                <div style="font-size: 24px; font-weight: 900; color: #0f172a; margin-top: 6px;">Rp <?= number_format($totalPendapatan, 0, ',', '.') ?></div>
+                <div style="font-size: 24px, font-weight: 900; color: #0f172a; margin-top: 6px;">Rp <?= number_format($totalPendapatan, 0, ',', '.') ?></div>
                 <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Dari <?= count($pesananSelesai) ?> pesanan terselesaikan</div>
             </div>
         </div>

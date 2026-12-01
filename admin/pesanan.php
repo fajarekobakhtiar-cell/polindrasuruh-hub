@@ -3,6 +3,16 @@ session_start();
 require_once "../koneksi.php";
 require_once "../includes/wallet_helper.php";
 
+try {
+    $pdo->exec("ALTER TABLE pesanan ADD COLUMN midtrans_transaction_id VARCHAR(100) NULL");
+} catch (Exception $e) {}
+try {
+    $pdo->exec("ALTER TABLE pesanan ADD COLUMN midtrans_order_id VARCHAR(100) NULL");
+} catch (Exception $e) {}
+try {
+    $pdo->exec("ALTER TABLE pesanan ADD COLUMN qris_url VARCHAR(500) NULL");
+} catch (Exception $e) {}
+
 // Pastikan hanya admin yang dapat mengakses halaman ini
 if (!isset($_SESSION["user_id"]) || ($_SESSION["role"] ?? "") !== "admin") {
     header("Location: ../login.php");
@@ -14,8 +24,61 @@ $pesan = "";
 $jenisPesan = "";
 
 // =========================================================================
+// 1. VERIFIKASI PEMBAYARAN QRIS KHUSUS ADMIN
 // =========================================================================
-// 1. UPDATE: ADMIN EDIT PESANAN & STATUS QRIS
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["verifikasi_qris_admin"])) {
+    $pesananId = (int) ($_POST["pesanan_id"] ?? 0);
+
+    if ($pesananId > 0) {
+        try {
+            $pdo->beginTransaction();
+            $stmtCek = $pdo->prepare("SELECT id, metode_bayar, bukti_bayar, midtrans_transaction_id FROM pesanan WHERE id = ? LIMIT 1 FOR UPDATE");
+            $stmtCek->execute([$pesananId]);
+            $pesananCek = $stmtCek->fetch(PDO::FETCH_ASSOC);
+
+            if (!$pesananCek || ($pesananCek['metode_bayar'] ?? 'qris') !== 'qris') {
+                $pdo->rollBack();
+                header("Location: pesanan.php?notif=verifikasi_gagal");
+                exit;
+            }
+
+            $hasManualProof = !empty($pesananCek['bukti_bayar']);
+            $hasMidtransProof = !empty($pesananCek['midtrans_transaction_id']);
+
+            if (!$hasManualProof && !$hasMidtransProof) {
+                $pdo->rollBack();
+                header("Location: pesanan.php?notif=verifikasi_gagal");
+                exit;
+            }
+
+            $stmt = $pdo->prepare("UPDATE pesanan SET qris_diverifikasi = 1, alasan_tolak_bayar = NULL, status = 'Diproses', waktu_bayar = NOW() WHERE id = ?");
+            $stmt->execute([$pesananId]);
+            $pdo->commit();
+
+            header("Location: pesanan.php?notif=pembayaran_disetujui");
+            exit;
+        } catch (PDOException $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            header("Location: pesanan.php?notif=verifikasi_gagal");
+            exit;
+        }
+    }
+}
+
+if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["tolak_qris_admin"])) {
+    $pesananId = (int) ($_POST["pesanan_id"] ?? 0);
+    $alasan = trim($_POST["alasan_tolak_bayar"] ?? 'Bukti pembayaran atau mutasi QRIS tidak ditemukan.');
+
+    if ($pesananId > 0) {
+        $stmt = $pdo->prepare("UPDATE pesanan SET qris_diverifikasi = 2, alasan_tolak_bayar = ?, status = 'Menunggu Pembayaran' WHERE id = ? AND metode_bayar = 'qris'");
+        $stmt->execute([$alasan !== '' ? $alasan : 'Bukti pembayaran atau mutasi QRIS tidak ditemukan.', $pesananId]);
+        header("Location: pesanan.php?notif=pembayaran_ditolak");
+        exit;
+    }
+}
+
+// =========================================================================
+// 2. UPDATE: ADMIN EDIT PESANAN & STATUS QRIS
 // =========================================================================
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["edit_pesanan"])) {
     $pesananId = (int) ($_POST["pesanan_id"] ?? 0);
@@ -25,8 +88,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["edit_pesanan"])) {
     $qrisDiverifikasi = (int) ($_POST["qris_diverifikasi"] ?? 0);
     $alasanTolak = trim($_POST["alasan_tolak_bayar"] ?? "");
 
-    if ($qrisDiverifikasi !== 2) {
-        $alasanTolak = null;
+    if ($pesananId > 0) {
+        $stmtMetode = $pdo->prepare("SELECT metode_bayar, bukti_bayar, midtrans_transaction_id FROM pesanan WHERE id = ? LIMIT 1");
+        $stmtMetode->execute([$pesananId]);
+        $metodeCek = $stmtMetode->fetch(PDO::FETCH_ASSOC);
+
+        if (($metodeCek['metode_bayar'] ?? 'qris') === 'qris') {
+            if ($qrisDiverifikasi === 1) {
+                if (empty($metodeCek['bukti_bayar']) && empty($metodeCek['midtrans_transaction_id'])) {
+                    $qrisDiverifikasi = 0;
+                    $status = 'Menunggu Pembayaran';
+                } else {
+                    $status = 'Diproses';
+                }
+            } elseif ($qrisDiverifikasi === 2) {
+                $status = 'Menunggu Pembayaran';
+            } elseif ($status === 'Diproses') {
+                $status = 'Menunggu Pembayaran';
+            }
+        }
     }
 
     if ($pesananId > 0 && $catatan !== "") {
@@ -113,8 +193,12 @@ $sql = "
 
 $params = [];
 if ($filterStatus !== "") {
-    $sql .= " WHERE p.status = :status ";
-    $params["status"] = $filterStatus;
+    if ($filterStatus === "Verifikasi QRIS") {
+        $sql .= " WHERE p.metode_bayar = 'qris' AND p.status = 'Menunggu Pembayaran' AND (p.qris_diverifikasi = 0 OR p.qris_diverifikasi IS NULL) ";
+    } else {
+        $sql .= " WHERE p.status = :status ";
+        $params["status"] = $filterStatus;
+    }
 }
 $sql .= " ORDER BY p.id DESC";
 
@@ -126,6 +210,7 @@ $totalPesananAll = $pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
 $totalMenunggu = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status IN ('Menunggu', 'Menunggu Driver', 'Menunggu Persetujuan Driver', 'Menunggu Pembayaran')")->fetchColumn();
 $totalProses = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status IN ('Diproses', 'Dalam Perjalanan')")->fetchColumn();
 $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesai'")->fetchColumn();
+$totalMenungguQRIS = (int) $pdo->query("SELECT COUNT(*) FROM pesanan WHERE metode_bayar = 'qris' AND status = 'Menunggu Pembayaran' AND (qris_diverifikasi = 0 OR qris_diverifikasi IS NULL)")->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -149,9 +234,25 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
         <div class="alert alert-success"><strong>Data pesanan & status QRIS berhasil diperbarui!</strong></div>
     <?php elseif ($notif === "hapus_sukses"): ?>
         <div class="alert alert-warning"><strong>Data pesanan berhasil dihapus.</strong></div>
+    <?php elseif ($notif === "pembayaran_disetujui"): ?>
+        <div class="alert alert-success"><strong>Pembayaran QRIS pesanan disetujui!</strong></div>
+    <?php elseif ($notif === "pembayaran_ditolak"): ?>
+        <div class="alert alert-danger"><strong>Pembayaran QRIS ditolak. Silakan periksa alasan penolakan.</strong></div>
+    <?php elseif ($notif === "verifikasi_gagal"): ?>
+        <div class="alert alert-danger"><strong>Verifikasi pembayaran QRIS gagal. Silakan coba lagi.</strong></div>
     <?php elseif ($pesan !== ""): ?>
         <div class="alert alert-<?= $jenisPesan === 'error' ? 'danger' : 'success' ?>">
             <?= htmlspecialchars($pesan) ?>
+        </div>
+    <?php endif; ?>
+
+    <!-- ALERT PEMBAYARAN QRIS BARU -->
+    <?php if (($totalMenungguQRIS ?? 0) > 0): ?>
+        <div class="adm-alert" style="border-left:5px solid #ef4444;margin-bottom:14px;">
+            <div class="adm-alert-text">
+                <strong>Ada <?= (int)$totalMenungguQRIS ?> pembayaran QRIS menunggu verifikasi admin.</strong>
+            </div>
+            <a href="pesanan.php?status=Verifikasi+QRIS" class="adm-alert-btn">Periksa Pembayaran &rarr;</a>
         </div>
     <?php endif; ?>
 
@@ -204,6 +305,7 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                         <option value="Dalam Perjalanan" <?= $filterStatus === 'Dalam Perjalanan' ? 'selected' : '' ?>>Dalam Perjalanan</option>
                         <option value="Selesai" <?= $filterStatus === 'Selesai' ? 'selected' : '' ?>>Selesai</option>
                         <option value="Dibatalkan" <?= $filterStatus === 'Dibatalkan' ? 'selected' : '' ?>>Dibatalkan</option>
+                        <option value="Verifikasi QRIS" <?= $filterStatus === 'Verifikasi QRIS' ? 'selected' : '' ?>>Verifikasi QRIS</option>
                     </select>
                 </form>
             </div>
@@ -230,8 +332,11 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                     <tbody>
                         <?php foreach ($pesanan as $p): ?>
                             <?php
-                                $hasBukti = !empty($p["bukti_bayar"]) && file_exists(__DIR__ . "/uploads/bukti_bayar/" . $p["bukti_bayar"]);
-                                $buktiSrc = $hasBukti ? "uploads/bukti_bayar/" . htmlspecialchars($p["bukti_bayar"]) : "";
+                                $hasBukti = !empty($p["bukti_bayar"])
+                                    && file_exists(__DIR__ . '/../uploads/bukti_bayar/' . basename($p["bukti_bayar"]));
+                                $buktiSrc = $hasBukti
+                                    ? '../uploads/bukti_bayar/' . rawurlencode(basename($p["bukti_bayar"]))
+                                    : '';
                                 $qrisStatus = (int) ($p["qris_diverifikasi"] ?? 0);
                                 $st = $p["status"];
                                 
@@ -304,8 +409,15 @@ $totalSelesai = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Selesa
                                     </span>
                                 </td>
                                 <td>
-                                    <div style="display: flex; gap: 6px;">
-                                        <button 
+                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        <?php if (($p['metode_bayar'] ?? 'qris') === 'qris' && $st === 'Menunggu Pembayaran' && $qrisStatus === 0): ?>
+                                            <form method="POST" action="pesanan.php" style="display:inline;" onsubmit="return confirm('Pastikan pembayaran sudah benar-benar masuk sebelum menyetujui.');">
+                                                <input type="hidden" name="pesanan_id" value="<?= (int)$p['id'] ?>">
+                                                <button type="submit" name="verifikasi_qris_admin" value="1" class="btn btn-primary btn-sm">Setujui Bayar</button>
+                                            </form>
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="tolakQRISAdmin(<?= (int)$p['id'] ?>)">Tolak</button>
+                                        <?php endif; ?>
+                                        <button
                                             type="button" 
                                             class="btn btn-warning btn-sm"
                                             onclick='openModalEdit(<?= json_encode($p) ?>)'
@@ -448,6 +560,36 @@ function openBuktiModal(src) {
 }
 function closeBuktiModal() {
     document.getElementById('modalBukti').classList.remove('active');
+}
+
+function tolakQRISAdmin(pesananId) {
+    const alasan = prompt('Alasan pembayaran QRIS ditolak:', 'Bukti pembayaran atau mutasi QRIS tidak ditemukan.');
+    if (alasan === null) return;
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'pesanan.php';
+
+    const idInput = document.createElement('input');
+    idInput.type = 'hidden';
+    idInput.name = 'pesanan_id';
+    idInput.value = String(pesananId);
+
+    const tolakInput = document.createElement('input');
+    tolakInput.type = 'hidden';
+    tolakInput.name = 'tolak_qris_admin';
+    tolakInput.value = '1';
+
+    const alasanInput = document.createElement('input');
+    alasanInput.type = 'hidden';
+    alasanInput.name = 'alasan_tolak_bayar';
+    alasanInput.value = alasan.trim() || 'Bukti pembayaran atau mutasi QRIS tidak ditemukan.';
+
+    form.appendChild(idInput);
+    form.appendChild(tolakInput);
+    form.appendChild(alasanInput);
+    document.body.appendChild(form);
+    form.submit();
 }
 
 document.addEventListener('keydown', function(e) {

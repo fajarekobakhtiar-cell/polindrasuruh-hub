@@ -136,7 +136,7 @@ if ($isPost && isset($_POST["konfirmasi_bayar"])) {
     if ($bayarId > 0 && $uploadedBukti) {
         $stmtBayar = $pdo->prepare("
             UPDATE pesanan
-            SET status = 'Diproses',
+            SET status = 'Menunggu Pembayaran',
                 bukti_bayar = ?,
                 qris_diverifikasi = 0,
                 alasan_tolak_bayar = NULL,
@@ -637,7 +637,7 @@ function formatTanggalIndo($datetimeStr) {
                                             </div>
                                         </div>
                                         <p class="qris-desc">
-                                            Pesananmu ditangani oleh Driver <strong><?= $driverDisplayName ?></strong>. Pembayaran menggunakan QRIS Nasional (GPN). Sistem akan <strong>otomatis memverifikasi pembayaran</strong> begitu kamu selesai bayar tanpa perlu menunggu cek manual.
+                                            Pesananmu ditangani oleh Driver <strong><?= $driverDisplayName ?></strong>. Pembayaran menggunakan QRIS Nasional (GPN). Sistem akan <strong>menunggu verifikasi admin</strong> sebelum pesanan dapat diproses oleh driver.
                                         </p>
                                         <div class="qris-content-grid">
                                             <div class="qris-image-wrapper">
@@ -724,8 +724,8 @@ function formatTanggalIndo($datetimeStr) {
                                 <?php else: ?>
                                     <div class="qris-status-banner qris-status-banner-pending">
                                         <div>
-                                            <strong style="font-size: 14px;">Pembayaran Terkonfirmasi - Menunggu Verifikasi Driver</strong>
-                                            <p style="margin-top: 4px; color: #92400e;">Anda telah mengonfirmasi pembayaran QRIS. Driver <strong><?= $driverDisplayName ?></strong> sedang memeriksa mutasi saldo.</p>
+                                            <strong style="font-size: 14px;">Pembayaran Terkirim - Menunggu Verifikasi Admin</strong>
+                                            <p style="margin-top: 4px; color: #92400e;">Bukti QRIS sudah dikirim. Admin sedang memverifikasi uang masuk sebelum pesanan dibuka untuk diproses driver.</p>
                                             <?php if ($userHasBukti): ?>
                                                 <button type="button" class="btn-lihat-bukti-user" onclick="openBuktiModal(<?= htmlspecialchars(json_encode($userBuktiSrc), ENT_QUOTES, 'UTF-8') ?>)">👁️ Lihat Bukti Transfer Anda</button>
                                             <?php endif; ?>

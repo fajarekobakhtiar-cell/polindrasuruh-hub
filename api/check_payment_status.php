@@ -32,13 +32,13 @@ if (!$pesanan) {
 if ($doSimulasi) {
     $cfg = getMidtransConfig($pdo);
     if (!$cfg['is_production']) {
-        verifikasiPembayaranSukses($pdo, $pesananId, 'SIMULASI-PAY-' . time(), 'Simulasi Pembayaran Sandbox');
+        catatPembayaranMenungguAdmin($pdo, $pesananId, 'SIMULASI-PAY-' . time(), 'Simulasi Pembayaran Sandbox - Menunggu Verifikasi Admin');
         echo json_encode([
             'success'     => true,
-            'paid'        => true,
+            'paid'        => false,
             'simulated'   => true,
-            'status'      => 'Diproses',
-            'message'     => 'Simulasi pembayaran sukses terverifikasi otomatis!'
+            'status'      => 'Menunggu Pembayaran',
+            'message'     => 'Simulasi pembayaran masuk. Menunggu verifikasi admin.'
         ]);
         exit;
     }

@@ -178,3 +178,44 @@ if (!function_exists('verifikasiPembayaranSukses')) {
         }
     }
 }
+
+/**
+ * Catat pembayaran sebagai menunggu verifikasi admin
+ */
+if (!function_exists('catatPembayaranMenungguAdmin')) {
+    function catatPembayaranMenungguAdmin(PDO $pdo, int $pesananId, string $transactionId = '', string $catatan = 'Pembayaran diterima - menunggu verifikasi admin'): bool {
+        try {
+            $stmt = $pdo->prepare("
+                UPDATE pesanan
+                SET status = 'Menunggu Pembayaran',
+                    qris_diverifikasi = 0,
+                    alasan_tolak_bayar = NULL,
+                    waktu_bayar = NOW(),
+                    midtrans_transaction_id = :trx_id
+                WHERE id = :id AND metode_bayar = 'qris'
+            ");
+            return $stmt->execute([
+                'trx_id' => $transactionId ?: ('MID-' . time()),
+                'id' => $pesananId
+            ]);
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+}
+
+try {
+    if (isset($pdo) && $pdo instanceof PDO) {
+        $pdo->exec("ALTER TABLE pesanan ADD COLUMN midtrans_transaction_id VARCHAR(100) NULL");
+    }
+} catch (Exception $e) {}
+try {
+    if (isset($pdo) && $pdo instanceof PDO) {
+        $pdo->exec("ALTER TABLE pesanan ADD COLUMN midtrans_order_id VARCHAR(100) NULL");
+    }
+} catch (Exception $e) {}
+try {
+    if (isset($pdo) && $pdo instanceof PDO) {
+        $pdo->exec("ALTER TABLE pesanan ADD COLUMN qris_url VARCHAR(500) NULL");
+    }
+} catch (Exception $e) {}
