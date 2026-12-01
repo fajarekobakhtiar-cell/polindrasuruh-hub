@@ -42,6 +42,24 @@ if (empty($marqueeItems)) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
+    <style>
+        /* Logo navbar Polindra Suruh — scoped agar tidak mengubah elemen lain */
+        .ps-nav .ps-logo-image {
+            display: block;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            object-fit: contain;
+        }
+        .ps-nav .ps-logo { align-items: center; }
+        @media (max-width: 480px) {
+            .ps-nav .ps-logo-image {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+            }
+        }
+    </style>
 </head>
 <body class="ps-body">
 
@@ -49,7 +67,7 @@ if (empty($marqueeItems)) {
     <header class="ps-nav">
         <div class="ps-container ps-nav-inner">
             <a href="index.php" class="ps-logo">
-                <span class="ps-logo-mark">PS</span>
+                <img src="assets/img/logo-polindra.png" alt="Logo Polindra" class="ps-logo-image">
                 <span>Polindra Suruh</span>
             </a>
 

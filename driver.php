@@ -488,9 +488,10 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
     <title>Dashboard Driver - Polindra Suruh</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css?v=<?= file_exists($cssPath) ? filemtime($cssPath) : time() ?>">
     <link rel="stylesheet" href="assets/css/driver.css?v=<?= file_exists($driverCssPath) ? filemtime($driverCssPath) : time() ?>">
+    <link rel="stylesheet" href="assets/css/driver-font.css?v=<?= file_exists(__DIR__ . '/assets/css/driver-font.css') ? filemtime(__DIR__ . '/assets/css/driver-font.css') : time() ?>">
 </head>
 
 <body class="page-driver">
@@ -558,7 +559,7 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
             </div>
             <div class="driver-hero-meta">
                 <h1>
-                    <span><?= htmlspecialchars($namaDriver) ?></span>
+                    <span class="driver-name-text" style="font-family: 'Archivo Black', 'Archivo', system-ui, sans-serif !important; font-weight: 400 !important; font-style: normal !important; -webkit-text-stroke: 0.6px #171717; color: #171717 !important;"><?= htmlspecialchars($namaDriver) ?></span>
                     <?php if ($statusAktif === 1): ?>
                         <span class="driver-status-badge status-badge-online">● Online (Siap Terima Order)</span>
                     <?php else: ?>
@@ -1090,7 +1091,7 @@ $driverCssPath = __DIR__ . '/assets/css/driver.css';
 
             <div style="background: #ffffff; border-radius: 16px; padding: 20px; border: 1.5px solid #e2e8f0; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);">
                 <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Akumulasi Order Selesai</div>
-                <div style="font-size: 24px, font-weight: 900; color: #0f172a; margin-top: 6px;">Rp <?= number_format($totalPendapatan, 0, ',', '.') ?></div>
+                <div style="font-size: 24px; font-weight: 900; color: #0f172a; margin-top: 6px;">Rp <?= number_format($totalPendapatan, 0, ',', '.') ?></div>
                 <div style="font-size: 12px; color: #64748b; margin-top: 4px;">Dari <?= count($pesananSelesai) ?> pesanan terselesaikan</div>
             </div>
         </div>
