@@ -207,7 +207,11 @@ $driverOnline = count(array_filter($drivers, fn($d) => (int)$d["status_aktif"] =
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kelola Driver - Polindra Suruh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+    <link rel="stylesheet" href="../assets/css/admin.css?v=<?= filemtime(__DIR__ . '/../assets/css/admin.css') ?>">
 </head>
 <body class="page-admin">
 
@@ -224,7 +228,7 @@ $driverOnline = count(array_filter($drivers, fn($d) => (int)$d["status_aktif"] =
     <?php elseif ($notif === "hapus_sukses"): ?>
         <div class="alert alert-warning"><strong>Akun driver berhasil dihapus dari sistem.</strong></div>
     <?php elseif ($notif === "status_diubah"): ?>
-        <div class="alert alert-info">ℹ️ <strong>Status ketersediaan driver berhasil diubah.</strong></div>
+        <div class="alert alert-info"><strong>Status ketersediaan driver berhasil diubah.</strong></div>
     <?php elseif ($pesan !== ""): ?>
         <div class="alert alert-<?= $jenisPesan === 'error' ? 'danger' : 'success' ?>">
             <?= htmlspecialchars($pesan) ?>
@@ -270,7 +274,7 @@ $driverOnline = count(array_filter($drivers, fn($d) => (int)$d["status_aktif"] =
         </div>
 
         <?php if ($totalDriver === 0): ?>
-            <p style="text-align: center; color: #64748b; padding: 30px;">Belum ada akun driver terdaftar. Klik tombol di atas untuk membuat driver baru.</p>
+            <p class="adm-empty">Belum ada akun driver terdaftar. Klik tombol di atas untuk membuat driver baru.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="dash-table">
@@ -297,26 +301,26 @@ $driverOnline = count(array_filter($drivers, fn($d) => (int)$d["status_aktif"] =
                                 <td><?= $i + 1 ?></td>
                                 <td>
                                     <?php if ($hasQris): ?>
-                                        <div style="display: flex; align-items: center; gap: 8px;">
-                                            <img src="<?= $qrisSrc ?>" alt="QRIS" style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid #cbd5e1; cursor: pointer;" onclick="openBuktiModal('<?= $qrisSrc ?>')">
+                                        <div class="adm-actions">
+                                            <img src="<?= $qrisSrc ?>" alt="QRIS" class="adm-thumb" onclick="openBuktiModal('<?= $qrisSrc ?>')">
                                             <button type="button" class="btn btn-secondary btn-sm" onclick="openBuktiModal('<?= $qrisSrc ?>')">Lihat</button>
                                         </div>
                                     <?php else: ?>
-                                        <span style="font-size: 11px; color: #94a3b8; font-style: italic;">Belum ada</span>
+                                        <span class="adm-muted">Belum ada</span>
                                     <?php endif; ?>
                                 </td>
                                 <td><strong><?= htmlspecialchars($d["nama_driver"]) ?></strong></td>
                                 <td>
                                     <div><?= htmlspecialchars($d["username"]) ?></div>
-                                    <div style="font-size: 11px; color: #64748b;"><?= htmlspecialchars($d["email"]) ?></div>
+                                    <div class="adm-sub"><?= htmlspecialchars($d["email"]) ?></div>
                                 </td>
                                 <td>
                                     <?php if (!empty($d["no_hp"])): ?>
-                                        <a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $d['no_hp'])) ?>" target="_blank" style="color: #047857; font-weight: 600; text-decoration: none;">
+                                        <a href="https://wa.me/<?= preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $d['no_hp'])) ?>" target="_blank" class="adm-link-green">
                                             <?= htmlspecialchars($d["no_hp"]) ?>
                                         </a>
                                     <?php else: ?>
-                                        <span style="color: #94a3b8;">-</span>
+                                        <span class="adm-muted">-</span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
@@ -324,14 +328,14 @@ $driverOnline = count(array_filter($drivers, fn($d) => (int)$d["status_aktif"] =
                                         <input type="hidden" name="user_id" value="<?= (int) $d["user_id"] ?>">
                                         <input type="hidden" name="status_tujuan" value="<?= $isOnline ? 0 : 1 ?>">
                                         <input type="hidden" name="toggle_status" value="1">
-                                        <button type="submit" class="status-pill <?= $isOnline ? 'aktif' : 'nonaktif' ?>" style="cursor: pointer; border: none;" title="Klik untuk ubah status">
+                                        <button type="submit" class="status-pill <?= $isOnline ? 'aktif' : 'nonaktif' ?>" title="Klik untuk ubah status">
                                             <?= $isOnline ? '● Online (Aktif)' : '● Offline (Off)' ?>
                                         </button>
                                     </form>
                                 </td>
                                 <td><strong><?= (int) $d["total_pesanan"] ?></strong> pesanan</td>
                                 <td>
-                                    <div style="display: flex; gap: 6px;">
+                                    <div class="adm-actions">
                                         <button 
                                             type="button" 
                                             class="btn btn-warning btn-sm"
