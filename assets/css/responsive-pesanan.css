@@ -1,0 +1,168 @@
+/* ==========================================================
+   Polindra Suruh - RESPONSIVE pesanan_saya.php  (v2)
+   Muat SETELAH style.css. Aktif hanya <= 900px.
+   Memakai !important karena style.css & inline style sudah kuat.
+   ========================================================== */
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.page-pesanan { overflow-x: hidden; }
+.page-pesanan img { max-width: 100%; }
+.order-card, .order-card * { min-width: 0; }
+.order-card, .catatan-box, .driver-name { overflow-wrap: anywhere; }
+
+/* ================= TABLET & HP (<= 900px) ================= */
+@media (max-width: 900px) {
+    .page-container { padding-left: 16px !important; padding-right: 16px !important; }
+    .header-section { flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+
+    .order-card .card-body {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+        margin-top: 14px !important;
+    }
+    .qris-content-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+    .qris-image-wrapper { text-align: center; }
+    .qris-image-wrapper img { margin-inline: auto; display: block; }
+}
+
+/* ======================= HP (<= 560px) ===================== */
+@media (max-width: 560px) {
+    .page-container { padding-left: 12px !important; padding-right: 12px !important; }
+
+    /* ---------- Header ---------- */
+    .header-title-area h1 { font-size: clamp(26px, 8.5vw, 34px) !important; }
+    .btn-order-new { width: 100% !important; text-align: center; justify-content: center; }
+
+    /* ---------- Statistik: 3 kolom rata, label di atas angka ---------- */
+    .stats-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+        margin-bottom: 16px !important;
+    }
+    .stats-grid .stat-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 12px 6px !important;
+        text-align: center !important;
+        box-shadow: 3px 3px 0 #171717 !important;
+    }
+    .stats-grid .stat-label {
+        font-size: 10px !important;
+        line-height: 1.25 !important;
+        letter-spacing: .02em;
+        margin: 0 !important;
+        text-align: center !important;
+    }
+    .stats-grid .stat-val { font-size: 24px !important; line-height: 1 !important; margin: 0 !important; }
+
+    /* ---------- Tab ---------- */
+    .order-tabs-wrap {
+        display: flex !important;
+        gap: 6px !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+    .order-tabs-wrap::-webkit-scrollbar { display: none; }
+    .order-tab-btn {
+        flex: 1 1 0 !important;
+        justify-content: center;
+        white-space: nowrap;
+        padding: 10px 12px !important;
+        font-size: 13px !important;
+    }
+
+    /* ---------- Kartu pesanan ---------- */
+    .order-card { padding: 16px 14px !important; }
+    .order-card .card-top { flex-wrap: wrap; gap: 8px; }
+    .order-card .status-pill { white-space: normal; }
+
+    .order-card .info-label { margin-bottom: 6px !important; }
+
+    /* Kotak catatan: rata kiri, tinggi mengikuti isi (tidak ada ruang kosong) */
+    .order-card .catatan-box {
+        text-align: left !important;
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 12px 14px !important;
+        display: block !important;
+        line-height: 1.5;
+    }
+
+    /* Panel driver */
+    .driver-info-panel { padding: 12px !important; }
+    .driver-info-panel .btn-chat-inapp,
+    .driver-info-panel .btn-whatsapp {
+        flex: 1 1 100% !important;
+        justify-content: center;
+        text-align: center;
+        min-height: 42px;
+    }
+    .driver-missing-box { padding: 12px !important; }
+    .btn-pick-driver-now { display: block; text-align: center; }
+
+    /* Footer kartu */
+    .order-card .card-footer { flex-direction: column !important; align-items: stretch !important; gap: 10px !important; }
+    .order-card .card-footer > div { display: flex; flex-direction: column; gap: 8px; }
+    .order-card .card-footer form { display: block !important; }
+    .order-card .card-footer .btn-edit-pesanan,
+    .order-card .card-footer .btn-batal,
+    .order-card .card-footer .btn-reorder {
+        width: 100% !important;
+        text-align: center;
+        justify-content: center;
+        min-height: 42px;
+    }
+
+    /* Banner bayar sukses */
+    .payment-success-content { flex-direction: column !important; align-items: flex-start !important; gap: 8px; }
+    .payment-success-content svg { width: 40px; height: 40px; margin-right: 0 !important; }
+    .payment-success-banner .btn-primary,
+    .payment-success-banner .btn-secondary { display: block; width: 100%; text-align: center; margin: 8px 0 0 !important; }
+
+    /* ---------- Riwayat (inline style) ---------- */
+    .order-tab-panel div[style*="flex-shrink:0"] { flex-shrink: 1 !important; flex-wrap: wrap !important; max-width: 100%; }
+    .order-tab-panel button[onclick^="bukaModalPilihDriverUlang"],
+    .order-tab-panel a[href^="pilih_driver.php"] { min-height: 36px; display: inline-flex; align-items: center; }
+    .order-tab-panel form[action="proses_rating.php"] button[type="submit"] { width: 100% !important; min-height: 42px; }
+
+    /* ---------- Upload & tombol ---------- */
+    .file-input-bukti { width: 100%; }
+    .btn-konfirmasi-qris { width: 100%; }
+
+    /* ---------- Modal ---------- */
+    .bukti-modal-backdrop { padding: 12px !important; }
+    .bukti-modal-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 92vh;
+        max-height: 92dvh;
+        overflow-y: auto;
+    }
+    .bukti-modal-body img { max-width: 100%; height: auto; }
+    .bukti-modal-footer { flex-wrap: wrap; gap: 8px; }
+    .bukti-modal-footer > * { flex: 1 1 auto; text-align: center; }
+
+    /* Cegah auto-zoom iOS */
+    .page-pesanan input[type="text"],
+    .page-pesanan textarea,
+    .page-pesanan select,
+    .bukti-modal-content textarea,
+    .bukti-modal-content select { font-size: 16px !important; }
+}
+
+/* ===================== HP KECIL (<= 360px) ================= */
+@media (max-width: 360px) {
+    .stats-grid .stat-label { font-size: 9px !important; }
+    .stats-grid .stat-val { font-size: 21px !important; }
+    .order-tab-btn { padding: 9px 8px !important; font-size: 12px !important; }
+    .order-card { padding: 14px 10px !important; }
+    .qris-image-wrapper img { max-width: 220px !important; }
+}

@@ -135,6 +135,23 @@ $redirect = $_GET["redirect"] ?? $_POST["redirect"] ?? "";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
+    <style>
+        .ps-auth-logo .ps-logo-image {
+            display: block;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 480px) {
+            .ps-auth-logo .ps-logo-image {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+            }
+        }
+    </style>
 </head>
 <body class="ps-body ps-auth-body">
 
@@ -143,7 +160,7 @@ $redirect = $_GET["redirect"] ?? $_POST["redirect"] ?? "";
         <!-- KIRI: PANEL MASKOT + SELAMAT DATANG -->
         <aside class="ps-auth-side" id="psAuthSide">
             <a href="index.php" class="ps-logo ps-auth-logo">
-                <span class="ps-logo-mark">PS</span>
+                <img src="assets/img/logo-polindra.png" alt="Logo Polindra" class="ps-logo-image">
                 <span>Polindra Suruh</span>
             </a>
 

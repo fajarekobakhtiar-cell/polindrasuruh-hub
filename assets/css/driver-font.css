@@ -54,16 +54,6 @@ body.page-driver h4,
 .page-driver [style*="font-weight: 800"],
 .page-driver [style*="font-weight:800"] { font-weight: 800; }
 
-/* 3b. Nama driver di hero (EKO) dibuat bold, sama seperti judul lain */
-body.page-driver .driver-hero-card .driver-hero-meta h1,
-body.page-driver .driver-hero-card .driver-hero-meta h1 > span:first-child {
-    font-family: var(--font-display) !important;
-    font-weight: 400 !important; /* Archivo Black = bold penuh */
-    font-style: normal !important;
-    color: var(--dark) !important;
-    text-transform: uppercase;
-}
-
 /* 4. Toast realtime */
 #driverLiveToast,
 #driverLiveToast * { font-family: var(--font-body); }
