@@ -1,0 +1,198 @@
+/* ==========================================================
+   Polindra Suruh - Kartu LAYANAN gaya foto (index.php #layanan)
+   Muat setelah home.css & responsive.css, atau tempel di bawah home.css.
+   Palet: Yellow #FDE100 | Dark #171717 | Bg #F7F7F3 | White #FFFFFF
+   ========================================================== */
+
+.ps-svc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+    align-items: stretch;
+}
+
+/* ---------- Kartu ---------- */
+.ps-svc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--yellow);
+    border: 2.5px solid var(--dark);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+.ps-svc:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 7px 7px 0 var(--dark);
+}
+
+/* ---------- Area foto ---------- */
+.ps-svc-media {
+    position: relative;
+    aspect-ratio: 145 / 100;
+    overflow: hidden;
+    background: var(--white);
+    border-bottom: 2.5px solid var(--dark);
+}
+.ps-svc-media img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform .5s ease;
+}
+.ps-svc:hover .ps-svc-media img { transform: scale(1.05); }
+
+/* Placeholder jika layanan belum punya foto (atau foto gagal dimuat) */
+.ps-svc-ph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-color: var(--white);
+    background-image: radial-gradient(rgba(23,23,23,.12) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+}
+.ps-svc-ph b {
+    display: grid;
+    place-items: center;
+    width: clamp(78px, 38%, 118px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--dark);
+    color: var(--yellow);
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(34px, 5vw, 52px);
+    box-shadow: 0 0 0 8px rgba(23,23,23,.1);
+}
+
+/* Nomor layanan di pojok foto */
+.ps-svc-num {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--dark);
+    font-family: var(--font-display);
+    font-size: 13px;
+    line-height: 1.2;
+    letter-spacing: .04em;
+}
+
+/* ---------- Isi kartu ---------- */
+.ps-svc-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    padding: 22px 22px 24px;
+}
+.ps-svc-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    color: var(--dark);
+    overflow-wrap: anywhere;
+}
+/* Baris harga / ringkasan: stabilo kuning (pengganti teks ungu di referensi) */
+.ps-svc-meta {
+    align-self: flex-start;
+    font-weight: 800;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--dark);
+    background: linear-gradient(transparent 52%, var(--white) 52%);
+    padding: 0 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    overflow-wrap: anywhere;
+}
+.ps-svc-desc {
+    flex: 1;
+    color: #3b3b00;
+    font-weight: 600;
+    font-size: 14.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Tombol ---------- */
+.ps-svc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 20px;
+    border-radius: 999px;
+    background: var(--white);
+    color: var(--dark);
+    border: 2.5px solid var(--dark);
+    font-weight: 800;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.ps-svc-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--dark);
+}
+.ps-svc-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--dark);
+}
+.ps-svc-btn:focus-visible,
+.ps-svc:focus-within { outline: 3px solid var(--dark); outline-offset: 3px; }
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+/* Laptop kecil: tetap 3-4 kolom, sedikit lebih rapat */
+@media (max-width: 1100px) {
+    .ps-svc-grid { gap: 20px; }
+    .ps-svc-title { font-size: 20px; }
+}
+
+/* Tablet: 2-3 kolom */
+@media (max-width: 900px) {
+    .ps-svc-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .ps-svc-body { padding: 18px 18px 20px; }
+}
+
+/* HP: 1 kolom, foto lebih lebar */
+@media (max-width: 560px) {
+    .ps-svc-grid { grid-template-columns: 1fr; gap: 16px; }
+    .ps-svc-media { aspect-ratio: 16 / 10; }
+    .ps-svc-body { padding: 18px 16px 18px; gap: 8px; }
+    .ps-svc-title { font-size: 20px; }
+    .ps-svc-meta { font-size: 13.5px; }
+    .ps-svc-desc { font-size: 14px; }
+    .ps-svc-btn { min-height: 48px; font-size: 14.5px; }
+    .ps-svc-num { top: 10px; left: 10px; font-size: 12px; }
+}
+
+/* Layar sentuh: matikan hover yang "nyangkut" */
+@media (hover: none) {
+    .ps-svc:hover { transform: none; box-shadow: none; }
+    .ps-svc:hover .ps-svc-media img { transform: none; }
+    .ps-svc-btn:hover { transform: none; box-shadow: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ps-svc, .ps-svc-media img, .ps-svc-btn { transition: none; }
+}

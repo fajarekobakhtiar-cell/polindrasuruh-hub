@@ -43,6 +43,7 @@ if (empty($marqueeItems)) {
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
     <link rel="stylesheet" href="assets/css/responsive.css?v=<?= filemtime(__DIR__ . '/assets/css/responsive.css') ?>">
+    <link rel="stylesheet" href="assets/css/layanan-cards.css?v=<?= filemtime(__DIR__ . '/assets/css/layanan-cards.css') ?>">
     <style>
         /* Logo navbar Polindra Suruh — scoped agar tidak mengubah elemen lain */
         .ps-nav .ps-logo-image {
@@ -192,20 +193,48 @@ if (empty($marqueeItems)) {
 <a href="#layanan" class="ps-btn ps-btn-yellow ps-btn-sm" style="margin-top: 12px;">Lihat Semua</a>
 </div>
 
-                <div class="ps-cards">
-                    <?php if (!empty($daftarLayanan)): ?>
-                        <?php foreach ($daftarLayanan as $i => $svc): ?>
-                            <article class="ps-card <?= $i === 0 ? 'ps-card-featured' : '' ?>">
-                                <span class="ps-card-num"><?= htmlspecialchars($svc['nomor'] ?? sprintf('%02d', (int)($svc['urutan'] ?? ($i + 1)))) ?></span>
-                                <h3><?= htmlspecialchars($svc['nama']) ?></h3>
-                                <p><?= htmlspecialchars($svc['deskripsi']) ?></p>
-                                <a href="order.php?layanan=<?= urlencode($svc['nama']) ?>" class="ps-card-link">Pesan &rarr;</a>
-                            </article>
-                        <?php endforeach; ?>
-                    <?php else: ?>
-                        <p class="ps-empty">Layanan sedang dimuat...</p>
+                <div class="ps-svc-grid">
+    <?php if (!empty($daftarLayanan)): ?>
+        <?php foreach ($daftarLayanan as $i => $svc): ?>
+<?php
+    $nomor = $svc['nomor'] ?? sprintf('%02d', (int)($svc['urutan'] ?? ($i + 1)));
+    $meta  = trim((string)($svc['subjudul'] ?? ''));
+
+    // Cari foto otomatis di assets/img/layanan/ berdasarkan nama layanan (atau ID-nya)
+    $slug   = strtolower(trim(preg_replace('/[^a-z0-9]+/i', '-', $svc['nama']), '-'));
+    $gambar = '';
+    foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+        foreach ([$slug, (string)($svc['id'] ?? '')] as $nm) {
+            $file = "assets/img/layanan/$nm.$ext";
+            if ($nm !== '' && file_exists(__DIR__ . '/' . $file)) {
+                $gambar = $file . '?v=' . filemtime(__DIR__ . '/' . $file);
+                break 2;
+            }
+        }
+    }
+?>
+            <article class="ps-svc">
+                <div class="ps-svc-media">
+                    <span class="ps-svc-num"><?= htmlspecialchars($nomor) ?></span>
+                    <div class="ps-svc-ph" aria-hidden="true"><b><?= htmlspecialchars(strtoupper(mb_substr($svc['nama'], 0, 1))) ?></b></div>
+                    <?php if ($gambar !== ''): ?>
+                        <img src="<?= htmlspecialchars($gambar) ?>" alt="<?= htmlspecialchars($svc['nama']) ?>" loading="lazy" decoding="async" onerror="this.remove();">
                     <?php endif; ?>
                 </div>
+                <div class="ps-svc-body">
+                    <h3 class="ps-svc-title"><?= htmlspecialchars($svc['nama']) ?></h3>
+                    <?php if ($meta !== ''): ?>
+                        <div class="ps-svc-meta"><?= htmlspecialchars($meta) ?></div>
+                    <?php endif; ?>
+                    <p class="ps-svc-desc"><?= htmlspecialchars($svc['deskripsi']) ?></p>
+                    <a href="order.php?layanan=<?= urlencode($svc['nama']) ?>" class="ps-svc-btn">Pesan Sekarang &rarr;</a>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    <?php else: ?>
+        <p class="ps-empty">Layanan sedang dimuat...</p>
+    <?php endif; ?>
+</div>
             </div>
         </section>
 
