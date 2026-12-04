@@ -1,0 +1,189 @@
+/* ==========================================================
+   Polindra Suruh - RESPONSIVE LAYER
+   Muat SETELAH home.css. Tidak mengubah tampilan desktop (>1100px).
+   Breakpoint: 1100 / 900 / 560 / 380 + touch + landscape
+   ========================================================== */
+
+/* ---------- Dasar aman semua device ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.ps-body { overflow-x: hidden; }           /* cegah scroll samping akibat marquee/rotate */
+.ps-body img { max-width: 100%; }
+.ps-driver-info, .ps-card h3, .ps-card p { min-width: 0; overflow-wrap: anywhere; }
+.ps-btn-dark, .ps-btn-yellow, .ps-btn-ghost, .ps-btn-disabled { white-space: nowrap; }
+
+/* ---------- Layar touch: matikan efek hover yang "nyangkut" ---------- */
+@media (hover: none) {
+    .ps-btn:hover,
+    .ps-card:hover,
+    .btn-change-service:hover,
+    .driver-pill-card:hover,
+    .pay-pill:hover,
+    .btn-koordinat:hover:not(:disabled) { transform: none; box-shadow: none; }
+    .ps-hero .ps-mascot-img:hover,
+    .ps-mascot-img:hover { transform: none; }
+    .ps-mascot-blob:hover { transform: translateX(-50%); }
+    .ps-sticker:hover { transform: rotate(-8deg); }
+    .about-logo-card:hover { transform: rotate(3deg); }
+}
+
+/* ==========================================================
+   LAPTOP KECIL / TABLET LANDSCAPE  (901px - 1100px)
+   ========================================================== */
+@media (max-width: 1100px) and (min-width: 901px) {
+    .ps-nav-links { gap: 20px; font-size: 14px; }
+    .ps-nav-actions { gap: 8px; }
+    .ps-hero .ps-mascot-img { height: min(640px, 80vh); max-width: 100%; }
+    .ps-hero-stats { gap: 24px; }
+    .about-features-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ==========================================================
+   TABLET & HP  (<= 900px)
+   ========================================================== */
+@media (max-width: 900px) {
+    .ps-nav-links { max-height: calc(100vh - 70px); max-height: calc(100dvh - 70px); overflow-y: auto; }
+
+    .ps-hero .ps-hero-inner { gap: 16px; }
+    .ps-hero .ps-hero-mascot { width: 100%; }
+    .ps-hero .ps-mascot-img { max-width: 100%; }
+    .ps-hero-sub { max-width: 100%; }
+
+    .ps-head { align-items: flex-start; margin-bottom: 30px; }
+
+    .ps-section { padding: 70px 0 50px; }
+    .ps-how { padding: 70px 0; }
+    .ps-steps { margin-top: 34px; }
+    .ps-cta { padding: 30px 0 70px; }
+
+    .about-features-section { padding: 70px 0; }
+
+    /* Login / register: tinggi layar yang benar di browser HP */
+    .ps-auth { min-height: 100vh; min-height: 100dvh; }
+}
+
+/* ==========================================================
+   HP  (<= 560px)
+   ========================================================== */
+@media (max-width: 560px) {
+    .ps-container { width: min(1180px, 100% - 28px); }
+
+    /* Navbar ringkas */
+    .ps-nav-inner { height: 64px; gap: 8px; }
+    .ps-nav-links { top: 64px; max-height: calc(100vh - 64px); max-height: calc(100dvh - 64px); }
+    .ps-logo { font-size: 15px; gap: 8px; min-width: 0; }
+    .ps-nav-actions { gap: 6px; flex: none; }
+    .ps-nav-actions .ps-btn-sm { padding: 8px 12px; font-size: 12px; border-width: 2px; }
+    .ps-burger { width: 34px; height: 34px; }
+    .ps-burger span { width: 22px; }
+
+    /* Hero */
+    .ps-hero .ps-hero-inner { padding-top: 34px; }
+    .ps-hero-title { margin: 18px 0 16px; }
+    .ps-hero-sub { font-size: 16px; margin-bottom: 22px; }
+    .ps-hero-cta { gap: 10px; }
+    .ps-hero-cta .ps-btn { flex: 1 1 100%; padding: 14px 20px; }
+    .ps-hero-stats { gap: 18px 24px; margin-top: 28px; padding-bottom: 20px; }
+    .ps-hero-stats strong { font-size: 26px; }
+    .ps-hero .ps-hero-mascot { max-width: 400px; }
+    .ps-hero .ps-mascot-img { height: 420px; }
+    .ps-sticker { font-size: 15px; padding: 10px 14px; top: 10%; }
+
+    /* Marquee */
+    .ps-marquee { padding: 14px 0; margin: -14px -14px 0; }
+    .ps-marquee-track { gap: 18px; }
+    .ps-marquee-track b { font-size: 18px; }
+
+    /* Section */
+    .ps-section { padding: 56px 0 40px; }
+    .ps-how { padding: 56px 0; }
+    .ps-head { margin-bottom: 24px; gap: 14px; }
+    .ps-h2 { font-size: clamp(28px, 9vw, 40px); }
+    .ps-pill-title { border-width: 2.5px; }
+    .ps-lead { font-size: 14.5px; }
+
+    .ps-cards { grid-template-columns: 1fr; gap: 16px; }
+    .ps-card { padding: 22px; }
+    .ps-card h3 { font-size: 18px; }
+
+    .ps-step { padding: 22px; }
+    .ps-step span { font-size: 38px; }
+
+    /* Driver */
+    .ps-tabs { gap: 6px; }
+    .ps-tab { padding: 8px 14px; font-size: 12.5px; border-width: 2px; }
+    .ps-driver { padding: 14px; gap: 12px; }
+    .ps-driver-avatar { width: 46px; height: 46px; font-size: 18px; }
+    .ps-driver .ps-btn,
+    .ps-driver .ps-btn-disabled { flex: none; padding: 9px 14px; font-size: 12.5px; }
+
+    /* CTA */
+    .ps-cta { padding: 20px 0 56px; }
+    .ps-cta-box { border-radius: 24px; box-shadow: 5px 5px 0 var(--dark); gap: 20px; }
+    .ps-cta-box .ps-btn { width: 100%; }
+
+    /* Footer */
+    .ps-footer-inner { flex-direction: column; align-items: center; text-align: center; }
+    .ps-footer-links { flex-wrap: wrap; justify-content: center; gap: 8px 18px; }
+
+    /* Tentang */
+    .about-intro-card { box-shadow: 5px 5px 0 var(--dark); }
+    .about-features-section { padding: 56px 0; }
+    .about-feature-card { min-height: 0; }
+
+    /* Order */
+    .simple-order-wrap { padding: 24px 0 56px; }
+    .order-header-clean { padding-bottom: 18px; margin-bottom: 20px; }
+    .shop-preview-card { flex-wrap: wrap; }
+    .input-with-btn { flex-wrap: wrap; }
+    .input-with-btn > * { flex: 1 1 100%; }
+    .koordinat-box .btn-koordinat { width: 100%; }
+    .btn-order-now { font-size: 16px; padding: 15px 20px; box-shadow: 4px 4px 0 var(--dark); }
+
+    /* Cegah auto-zoom iOS saat fokus ke input */
+    .ps-input, .clean-input, .clean-textarea { font-size: 16px; }
+
+    /* Login / register */
+    .ps-auth-main { padding: 28px 14px 40px; }
+    .ps-auth-head h2 { font-size: 32px; }
+}
+
+/* ==========================================================
+   HP KECIL  (<= 380px)
+   ========================================================== */
+@media (max-width: 380px) {
+    /* Teks logo turun 2 baris agar navbar tidak melebar */
+    .ps-logo { font-size: 13px; line-height: 1.05; gap: 6px; }
+    .ps-logo span { max-width: 78px; }
+    .ps-nav .ps-logo-image { width: 34px; height: 34px; flex-basis: 34px; }
+    .ps-nav-actions .ps-btn-sm { padding: 7px 10px; font-size: 11.5px; }
+
+    .ps-hero-title { font-size: 44px; }
+    .ps-hero .ps-mascot-img { height: 340px; }
+    .ps-hero-stats strong { font-size: 22px; }
+    .ps-hero-stats span { font-size: 12px; }
+
+    .ps-driver { flex-wrap: wrap; }
+    .ps-driver-info { flex: 1 1 calc(100% - 70px); }
+    .ps-driver .ps-btn,
+    .ps-driver .ps-btn-disabled { margin-left: 58px; }
+
+    .ps-cta-box { padding: 28px 20px; }
+    .ps-auth-card { padding: 26px 18px 22px; }
+}
+
+/* ==========================================================
+   HP LANDSCAPE (layar pendek)
+   ========================================================== */
+@media (max-height: 520px) and (orientation: landscape) {
+    .ps-auth-side { min-height: 0; }
+    .ps-auth-welcome { padding-bottom: 40px; }
+    .ps-hero .ps-mascot-img { height: 320px; }
+    .ps-nav-links { max-height: calc(100vh - 64px); }
+}
+
+/* ==========================================================
+   Layar sangat lebar
+   ========================================================== */
+@media (min-width: 1700px) {
+    .ps-container { width: min(1280px, 100% - 80px); }
+}

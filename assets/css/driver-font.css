@@ -1,0 +1,59 @@
+/* ==========================================================
+   Polindra Suruh - Penyelarasan font Driver dengan halaman utama
+   Simpan sebagai: assets/css/driver-font.css
+   Muat SETELAH driver.css (lihat <link> di driver.php).
+   Font: Archivo (teks) + Archivo Black (judul/angka), sama seperti index.php
+   ========================================================== */
+:root {
+    --font-display: 'Archivo Black', 'Archivo', system-ui, sans-serif;
+    --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* 1. Semua teks biasa memakai Archivo (form, tabel, link, label ikut) */
+body.page-driver,
+body.page-driver button,
+body.page-driver input,
+body.page-driver select,
+body.page-driver textarea,
+body.page-driver table,
+body.page-driver th,
+body.page-driver td,
+body.page-driver label,
+body.page-driver a,
+body.page-driver small {
+    font-family: var(--font-body);
+}
+body.page-driver {
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* 2. Judul & angka besar memakai Archivo Black (seperti .ps-h2 / hero di home) */
+body.page-driver h1,
+body.page-driver h2,
+body.page-driver h3,
+body.page-driver h4,
+.page-driver .driver-avatar-circle,
+.page-driver .order-id-tag,
+.page-driver .stat-value,
+.page-driver .fare-amount,
+.page-driver .empty-placeholder strong,
+.page-driver .bukti-modal-header h4,
+.page-driver #panel-wallet h3,
+.page-driver #panel-wallet h4,
+.page-driver .settings-card h3 {
+    font-family: var(--font-display) !important;
+    font-weight: 400 !important; /* Archivo Black sudah tebal, hindari faux-bold */
+}
+
+/* 3. Inline style bold (font-weight 800/900) pada teks Archivo tetap tajam */
+.page-driver [style*="font-weight: 900"],
+.page-driver [style*="font-weight:900"] { font-weight: 900; }
+.page-driver [style*="font-weight: 800"],
+.page-driver [style*="font-weight:800"] { font-weight: 800; }
+
+/* 4. Toast realtime */
+#driverLiveToast,
+#driverLiveToast * { font-family: var(--font-body); }

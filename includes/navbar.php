@@ -55,17 +55,12 @@ $driverUrl = $isHome ? '#driver' : $homeUrl . '#driver';
     font-size: 17px;
     white-space: nowrap;
 }
-.ps-logo-mark {
-    width: 39px;
-    height: 39px;
-    display: grid;
-    place-items: center;
-    flex: 0 0 39px;
-    border: 2.5px solid #171717;
-    border-radius: 12px;
-    background: #FDE100;
-    color: #171717;
-    font-size: 14px;
+.ps-logo-image {
+    display: block;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    object-fit: contain;
 }
 .ps-nav-links {
     display: flex;
@@ -153,7 +148,7 @@ $driverUrl = $isHome ? '#driver' : $homeUrl . '#driver';
 }
 @media (max-width: 480px) {
     .ps-logo { font-size: 14px; gap: 8px; }
-    .ps-logo-mark { width: 35px; height: 35px; flex-basis: 35px; }
+    .ps-logo-image { width: 38px; height: 38px; flex-basis: 38px; }
     .ps-nav-inner { width: calc(100% - 22px); }
     .ps-nav-actions { gap: 7px; }
     .ps-btn { padding: 7px 10px; font-size: 10.5px; }
@@ -163,7 +158,7 @@ $driverUrl = $isHome ? '#driver' : $homeUrl . '#driver';
 <header class="ps-nav">
     <div class="ps-nav-inner">
         <a href="<?= htmlspecialchars($homeUrl, ENT_QUOTES, 'UTF-8') ?>" class="ps-logo">
-            <span class="ps-logo-mark">PS</span>
+            <img src="<?= htmlspecialchars($navPrefix . 'assets/img/logo-polindra.png', ENT_QUOTES, 'UTF-8') ?>" alt="Logo Polindra" class="ps-logo-image">
             <span>Polindra Suruh</span>
         </a>
 

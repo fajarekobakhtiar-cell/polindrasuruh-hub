@@ -12,6 +12,23 @@ require_once "koneksi.php";
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Archivo+Black&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/home.css?v=<?= filemtime(__DIR__ . '/assets/css/home.css') ?>">
+    <style>
+        .ps-reg-brand .ps-logo-image {
+            display: block;
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 480px) {
+            .ps-reg-brand .ps-logo-image {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+            }
+        }
+    </style>
 </head>
 <body class="ps-auth-body ps-register-page">
 
@@ -19,9 +36,9 @@ require_once "koneksi.php";
         <!-- PANEL KIRI: SAMA PERSIS SEPERTI LOGIN -->
         <aside class="ps-auth-side">
             <a href="index.php" class="ps-auth-logo ps-logo ps-reg-brand">
-    <span class="ps-reg-brand-badge">PS</span>
-    <span class="ps-reg-brand-text">Polindra Suruh</span>
-</a>
+                <img src="assets/img/logo-polindra.png" alt="Logo Polindra" class="ps-logo-image">
+                <span class="ps-reg-brand-text">Polindra Suruh</span>
+            </a>
 
             <div class="ps-auth-welcome">
                 <span class="ps-pill">DAFTAR AKUN</span>
