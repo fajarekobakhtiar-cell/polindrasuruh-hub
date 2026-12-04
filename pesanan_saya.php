@@ -146,7 +146,7 @@ if ($isPost && isset($_POST["konfirmasi_bayar"])) {
         $stmtBayar->execute([$uploadedBukti, $bayarId, $userId]);
 
         if ($stmtBayar->rowCount() > 0) {
-            header("Location: pesanan_saya.php?id=" . $bayarId . "&tab=aktif&pesan=bayar_sukses");
+            header("Location: pesanan_saya.php?id=" . $bayarId . "&tab=aktif&pesan=bukti_terkirim");
         } else {
             // Pesanan bukan milik user / status sudah berubah -> hapus file yatim
             @unlink(__DIR__ . "/uploads/bukti_bayar/" . $uploadedBukti);
@@ -218,7 +218,7 @@ foreach ($pesananList as $item) {
 }
 unset($item);
 
-// [TAMBAHAN BARU] Ambil daftar driver aktif untuk fitur pilih ulang driver pada pesanan ditolak
+// Ambil daftar driver aktif untuk fitur pilih ulang driver pada pesanan ditolak
 $driversOnline = [];
 try {
     $stmtDriversOnline = $pdo->query("
@@ -312,6 +312,13 @@ function formatTanggalIndo($datetimeStr) {
             <div>
                 <strong>Pesanan Otomatis Ditolak (Batas 3 Menit).</strong>
                 Pesanan tidak diambil driver dalam 3 menit. Silakan pilih ulang driver pada menu Riwayat Pesanan.
+            </div>
+        </div>
+    <?php elseif ($pesanType === "bukti_terkirim"): ?>
+        <div class="alert-box alert-success">
+            <div>
+                <strong>Bukti Pembayaran Berhasil Dikirim!</strong>
+                Mohon tunggu, admin akan memverifikasi pembayaranmu untuk Pesanan #<?= (int) $highlightId ?>.
             </div>
         </div>
     <?php elseif ($pesanType === "bayar_sukses"): ?>
@@ -586,8 +593,9 @@ function formatTanggalIndo($datetimeStr) {
                                     $qrisImageSrc    = 'assets/img/qris.jpeg';
                                     $isSandboxActive = false;
 
-                                    // Generate / ambil QRIS Dinamis Otomatis Midtrans (hanya untuk non-cash)
-                                    if (!$isCashPayment) {
+                                    // Generate / ambil QRIS Dinamis Otomatis Midtrans
+                                    // (hanya untuk non-cash dan belum kirim bukti)
+                                    if (!$isCashPayment && !$sudahKirimBukti) {
                                         $midtransData    = generateQrisPesananMidtrans($pdo, (int)$item['id']);
                                         $qrisImageSrc    = !empty($midtransData['qr_url']) ? $midtransData['qr_url'] : 'assets/img/qris.jpeg';
                                         $isSandboxActive = !empty($midtransData['is_sandbox']);
@@ -602,9 +610,9 @@ function formatTanggalIndo($datetimeStr) {
                                             </div>
                                         </div>
                                         <?php if (!empty($item['total_tarif'])): ?>
-                                            <div style="margin-top: 12px; padding: 12px 16px; background: #fef08a; border-radius: 12px; border: 1px solid #fde047; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                                                <span style="font-size: 13px; font-weight: 700; color: #854d0e;">Total Biaya Kesepakatan:</span>
-                                                <span style="font-size: 18px; font-weight: 900; color: #713f12;">Rp <?= number_format((float)$item['total_tarif'], 0, ',', '.') ?></span>
+                                            <div style="margin-top: 10px; padding: 10px 14px; background: #f0fdf4; border-radius: 12px; border: 1.5px solid #86efac; text-align: center;">
+                                                <div style="font-size: 11px; color: #166534; font-weight: 800; text-transform: uppercase;">Total yang Harus Dibayar:</div>
+                                                <div style="font-size: 22px; font-weight: 900; color: #14532d; margin-top: 2px;">Rp <?= number_format((float)$item['total_tarif'], 0, ',', '.') ?></div>
                                             </div>
                                         <?php endif; ?>
                                         <div style="margin-top: 14px; padding: 14px 16px; background: #fff; border-radius: 12px; border: 1px solid #fde68a; font-size: 13px; line-height: 1.8; color: #78350f;">
@@ -625,92 +633,114 @@ function formatTanggalIndo($datetimeStr) {
                                         <?php endif; ?>
                                     </div>
                                 <?php else: ?>
-                                    <?php if ($isRejected): ?>
-                                        <div class="qris-rejected-alert">
-                                            <div class="rejected-alert-content">
-                                                <h4>Pembayaran QRIS Ditolak oleh Driver <?= $driverDisplayName ?>!</h4>
-                                                <div class="rejected-reason">
-                                                    <strong>Alasan Penolakan:</strong> "<?= htmlspecialchars($item['alasan_tolak_bayar'] ?: 'Bukti transfer tidak sesuai atau saldo belum masuk.') ?>"
-                                                </div>
-                                                <p class="rejected-instruction">Silakan lakukan pembayaran ulang melalui kode QRIS di bawah ini dengan nominal yang benar, lalu unggah bukti transfer yang asli &amp; sah.</p>
-                                            </div>
-                                        </div>
-                                    <?php endif; ?>
-                                    <div class="qris-payment-box">
-                                        <div class="qris-box-header">
+                                    <?php if ($sudahKirimBukti): ?>
+                                        <!-- [FIX] Bukti sudah dikirim: tampilkan status menunggu verifikasi -->
+                                        <div class="qris-status-banner qris-status-banner-pending">
                                             <div>
-                                                <span style="font-size: 13px; color: #047857; font-weight: 600;">
-                                                    Scan QRIS di bawah ini dengan m-Banking atau e-Wallet apa saja.
-                                                </span>
+                                                <strong style="font-size: 14px;">Bukti Pembayaran Terkirim - Menunggu Verifikasi</strong>
+                                                <p style="margin-top: 4px; color: #92400e;">
+                                                    Bukti transfer sudah kami terima<?= !empty($item['waktu_bayar']) ? ' pada ' . formatTanggalIndo($item['waktu_bayar']) : '' ?>.
+                                                    Mohon tunggu, admin sedang memverifikasi pembayaranmu.
+                                                </p>
+                                                <?php if (!empty($item['total_tarif'])): ?>
+                                                    <p style="margin-top: 4px; color: #92400e;">
+                                                        Total: <strong>Rp <?= number_format((float)$item['total_tarif'], 0, ',', '.') ?></strong>
+                                                    </p>
+                                                <?php endif; ?>
+                                                <button type="button" class="btn-lihat-bukti-user"
+                                                        onclick="openBuktiModal(<?= htmlspecialchars(json_encode($buktiTerkirimSrc), ENT_QUOTES, 'UTF-8') ?>)">
+                                                    👁️ Lihat Bukti Transfer Anda
+                                                </button>
                                             </div>
                                         </div>
-                                        <p class="qris-desc">
-                                            Pesananmu ditangani oleh Driver <strong><?= $driverDisplayName ?></strong>. Pembayaran menggunakan QRIS Nasional (GPN). Sistem akan <strong>menunggu verifikasi admin</strong> sebelum pesanan dapat diproses oleh driver.
-                                        </p>
-                                        <div class="qris-content-grid">
-                                            <div class="qris-image-wrapper">
-                                                <img src="<?= htmlspecialchars($qrisImageSrc, ENT_QUOTES, 'UTF-8') ?>" alt="QRIS Resmi Polindra Suruh" onerror="this.onerror=null; this.src='assets/img/qris.jpeg';" style="border: 2px solid #86efac; border-radius: 14px; background: #fff; padding: 6px; width: 100%; max-width: 260px; height: auto; object-fit: contain;">
-                                                <div style="margin-top: 10px; font-size: 11.5px; font-weight: bold; padding: 5px 12px; border-radius: 8px; display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
-                                                    Polindra Suruh &bull;
+                                    <?php else: ?>
+                                        <?php if ($isRejected): ?>
+                                            <div class="qris-rejected-alert">
+                                                <div class="rejected-alert-content">
+                                                    <h4>Pembayaran QRIS Ditolak oleh Driver <?= $driverDisplayName ?>!</h4>
+                                                    <div class="rejected-reason">
+                                                        <strong>Alasan Penolakan:</strong> "<?= htmlspecialchars($item['alasan_tolak_bayar'] ?: 'Bukti transfer tidak sesuai atau saldo belum masuk.') ?>"
+                                                    </div>
+                                                    <p class="rejected-instruction">Silakan lakukan pembayaran ulang melalui kode QRIS di bawah ini dengan nominal yang benar, lalu unggah bukti transfer yang asli &amp; sah.</p>
                                                 </div>
-                                                <?php if (!empty($item['total_tarif'])): ?>
-                                                    <div style="margin-top: 10px; padding: 10px 14px; background: #f0fdf4; border-radius: 12px; border: 1.5px solid #86efac; text-align: center;">
-                                                        <div style="font-size: 11px; color: #166534; font-weight: 800; text-transform: uppercase;">Total yang Harus Dibayar:</div>
-                                                        <div style="font-size: 22px; font-weight: 900; color: #14532d; margin-top: 2px;">Rp <?= number_format((float)$item['total_tarif'], 0, ',', '.') ?></div>
-                                                    </div>
-                                                <?php endif; ?>
                                             </div>
-                                            <div class="qris-instructions">
-                                                <!-- STATUS VERIFIKASI OTOMATIS MIDTRANS -->
-                                                <div id="paymentLiveStatus_<?= (int)$item['id'] ?>" style="background: #ffffff; border: 1.5px solid #86efac; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);">
-                                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
-                                                        <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
-                                                        <p style="font-size: 12.5px; color: #475569; margin: 0; line-height: 1.6;">
-                                                            Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, DANA, OVO, ShopeePay), lalu <strong>scan kode QR</strong> di samping. Pembayaran kamu akan langsung terverifikasi dalam hitungan detik!
-                                                        </p>
+                                        <?php endif; ?>
+                                        <div class="qris-payment-box">
+                                            <div class="qris-box-header">
+                                                <div>
+                                                    <span style="font-size: 13px; color: #047857; font-weight: 600;">
+                                                        Scan QRIS di bawah ini dengan m-Banking atau e-Wallet apa saja.
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <p class="qris-desc">
+                                                Pesananmu ditangani oleh Driver <strong><?= $driverDisplayName ?></strong>. Pembayaran menggunakan QRIS Nasional (GPN). Sistem akan <strong>menunggu verifikasi admin</strong> sebelum pesanan dapat diproses oleh driver.
+                                            </p>
+                                            <div class="qris-content-grid">
+                                                <div class="qris-image-wrapper">
+                                                    <img src="<?= htmlspecialchars($qrisImageSrc, ENT_QUOTES, 'UTF-8') ?>" alt="QRIS Resmi Polindra Suruh" onerror="this.onerror=null; this.src='assets/img/qris.jpeg';" style="border: 2px solid #86efac; border-radius: 14px; background: #fff; padding: 6px; width: 100%; max-width: 260px; height: auto; object-fit: contain;">
+                                                    <div style="margin-top: 10px; font-size: 11.5px; font-weight: bold; padding: 5px 12px; border-radius: 8px; display: inline-block; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
+                                                        Polindra Suruh &bull;
                                                     </div>
-
-                                                    <!-- TOMBOL UJI COBA SIMULASI SANDBOX -->
-                                                    <?php if ($isSandboxActive): ?>
-                                                        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
-                                                            <div style="font-size: 11px; font-weight: 800; color: #047857; text-transform: uppercase; margin-bottom: 6px;">
-                                                                Fitur Uji Coba (Sandbox Simulator):
-                                                            </div>
-                                                            <button type="button" onclick="simulasikanBayarMidtrans(<?= (int)$item['id'] ?>)" id="btnSimulasi_<?= (int)$item['id'] ?>" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0f172a; color: #ffd21f; border: none; padding: 12px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; transition: transform 0.15s; box-shadow: 0 3px 10px rgba(0,0,0,0.15);" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
-                                                                Klik Di Sini: Tes Simulasi Bayar Berhasil (Otomatis Lunas)
-                                                            </button>
-                                                            <div style="font-size: 11px; color: #64748b; margin-top: 6px; text-align: center;">
-                                                                <em>Klik tombol di atas untuk menguji alur deteksi pembayaran otomatis tanpa perlu scan HP beneran.</em>
-                                                            </div>
+                                                    <?php if (!empty($item['total_tarif'])): ?>
+                                                        <div style="margin-top: 10px; padding: 10px 14px; background: #f0fdf4; border-radius: 12px; border: 1.5px solid #86efac; text-align: center;">
+                                                            <div style="font-size: 11px; color: #166534; font-weight: 800; text-transform: uppercase;">Total yang Harus Dibayar:</div>
+                                                            <div style="font-size: 22px; font-weight: 900; color: #14532d; margin-top: 2px;">Rp <?= number_format((float)$item['total_tarif'], 0, ',', '.') ?></div>
                                                         </div>
                                                     <?php endif; ?>
                                                 </div>
-
-                                                <!-- OPSI CADANGAN: UNGGAH BUKTI MANUAL -->
-                                                <details style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12.5px;">
-                                                    <summary style="font-weight: 700; color: #475569; cursor: pointer; user-select: none;">
-                                                        Unggah bukti pembayaran di sini:
-                                                    </summary>
-                                                    <form method="POST" action="pesanan_saya.php" enctype="multipart/form-data" style="margin-top: 12px;">
-                                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
-                                                        <input type="hidden" name="konfirmasi_bayar" value="1">
-                                                        <input type="hidden" name="pesanan_id" value="<?= (int)$item['id'] ?>">
-                                                        <div class="upload-bukti-box" style="margin-bottom: 10px;">
-                                                            <label class="upload-bukti-label" style="font-size: 12px;">
-                                                                Pilih foto screenshot/struk (maks. 5 MB):
-                                                            </label>
-                                                            <input type="file" name="bukti_bayar" required accept="image/png, image/jpeg, image/webp" class="file-input-bukti" onchange="previewBukti(this, 'preview_user_<?= (int)$item['id'] ?>')">
-                                                            <div id="preview_user_<?= (int)$item['id'] ?>" class="bukti-upload-preview" style="display: none;"></div>
+                                                <div class="qris-instructions">
+                                                    <!-- STATUS VERIFIKASI OTOMATIS MIDTRANS -->
+                                                    <div id="paymentLiveStatus_<?= (int)$item['id'] ?>" style="background: #ffffff; border: 1.5px solid #86efac; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08);">
+                                                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                                                            <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                                                            <p style="font-size: 12.5px; color: #475569; margin: 0; line-height: 1.6;">
+                                                                Buka aplikasi m-Banking (BCA, Mandiri, BRI, BNI) atau e-Wallet (GoPay, DANA, OVO, ShopeePay), lalu <strong>scan kode QR</strong> di samping. Pembayaran kamu akan langsung terverifikasi dalam hitungan detik!
+                                                            </p>
                                                         </div>
-                                                        <button type="submit" class="btn-konfirmasi-qris" style="padding: 10px 14px; font-size: 12px;">
-                                                            Kirim Bukti Pembayaran
-                                                        </button>
-                                                    </form>
-                                                </details>
+
+                                                        <!-- TOMBOL UJI COBA SIMULASI SANDBOX -->
+                                                        <?php if ($isSandboxActive): ?>
+                                                            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed #cbd5e1;">
+                                                                <div style="font-size: 11px; font-weight: 800; color: #047857; text-transform: uppercase; margin-bottom: 6px;">
+                                                                    Fitur Uji Coba (Sandbox Simulator):
+                                                                </div>
+                                                                <button type="button" onclick="simulasikanBayarMidtrans(<?= (int)$item['id'] ?>)" id="btnSimulasi_<?= (int)$item['id'] ?>" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #0f172a; color: #ffd21f; border: none; padding: 12px 16px; border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer; transition: transform 0.15s; box-shadow: 0 3px 10px rgba(0,0,0,0.15);" onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                                                                    Klik Di Sini: Tes Simulasi Bayar Berhasil (Otomatis Lunas)
+                                                                </button>
+                                                                <div style="font-size: 11px; color: #64748b; margin-top: 6px; text-align: center;">
+                                                                    <em>Klik tombol di atas untuk menguji alur deteksi pembayaran otomatis tanpa perlu scan HP beneran.</em>
+                                                                </div>
+                                                            </div>
+                                                        <?php endif; ?>
+                                                    </div>
+
+                                                    <!-- OPSI CADANGAN: UNGGAH BUKTI MANUAL -->
+                                                    <details style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; font-size: 12.5px;">
+                                                        <summary style="font-weight: 700; color: #475569; cursor: pointer; user-select: none;">
+                                                            Unggah bukti pembayaran di sini:
+                                                        </summary>
+                                                        <form method="POST" action="pesanan_saya.php" enctype="multipart/form-data" style="margin-top: 12px;">
+                                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                                                            <input type="hidden" name="konfirmasi_bayar" value="1">
+                                                            <input type="hidden" name="pesanan_id" value="<?= (int)$item['id'] ?>">
+                                                            <div class="upload-bukti-box" style="margin-bottom: 10px;">
+                                                                <label class="upload-bukti-label" style="font-size: 12px;">
+                                                                    Pilih foto screenshot/struk (maks. 5 MB):
+                                                                </label>
+                                                                <input type="file" name="bukti_bayar" required accept="image/png, image/jpeg, image/webp" class="file-input-bukti" onchange="previewBukti(this, 'preview_user_<?= (int)$item['id'] ?>')">
+                                                                <div id="preview_user_<?= (int)$item['id'] ?>" class="bukti-upload-preview" style="display: none;"></div>
+                                                            </div>
+                                                            <button type="submit" class="btn-konfirmasi-qris" style="padding: 10px 14px; font-size: 12px;">
+                                                                Kirim Bukti Pembayaran
+                                                            </button>
+                                                        </form>
+                                                    </details>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </div>
-                                <?php endif; ?>
+                                        </div><!-- /.qris-payment-box -->
+                                    <?php endif; ?><!-- /$sudahKirimBukti -->
+                                <?php endif; ?><!-- /$isCashPayment -->
                             <?php elseif ($status === 'Diproses'): ?>
                                 <?php
                                     $buktiBayarFile    = !empty($item['bukti_bayar']) ? basename($item['bukti_bayar']) : '';
@@ -918,7 +948,7 @@ function formatTanggalIndo($datetimeStr) {
 
 </main>
 
-<!-- [TAMBAHAN BARU] Modal Pilih Ulang Driver pada Pesanan Ditolak -->
+<!-- Modal Pilih Ulang Driver pada Pesanan Ditolak -->
 <div id="modalPilihDriverUlang" class="bukti-modal-backdrop" onclick="if(event.target===this) tutupModalPilihDriverUlang();">
     <div class="bukti-modal-content" onclick="event.stopPropagation()">
         <div class="bukti-modal-header">
@@ -1000,7 +1030,7 @@ function formatTanggalIndo($datetimeStr) {
 </div>
 
 <script>
-// [TAMBAHAN BARU] Handler Modal Pilih Ulang Driver
+// Handler Modal Pilih Ulang Driver
 function bukaModalPilihDriverUlang(pesananId) {
     var modal = document.getElementById('modalPilihDriverUlang');
     if (!modal) return;
@@ -1151,7 +1181,8 @@ function simulasikanBayarMidtrans(pesananId) {
         });
 }
 
-// Auto-polling status pembayaran QRIS tiap 3.5 detik untuk pesanan yang masih 'Menunggu Pembayaran'
+// Auto-polling status pembayaran QRIS tiap 3.5 detik untuk pesanan yang masih menunggu pembayaran
+// (elemen paymentLiveStatus_ hanya dirender jika bukti BELUM dikirim)
 document.addEventListener('DOMContentLoaded', function () {
     var cards = document.querySelectorAll('[id^="paymentLiveStatus_"]');
     if (!cards.length) return;
